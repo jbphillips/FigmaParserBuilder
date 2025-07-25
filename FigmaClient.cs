@@ -42,9 +42,9 @@ public class FigmaClient
         var fileUrl = $"https://api.figma.com/v1/files/{fileKey}";
         Console.WriteLine($"🔍 Fetching file structure from: {fileUrl}");
         Console.WriteLine($"🔍 File key: {fileKey}");
-        
+
         var response = await _httpClient.GetAsync(fileUrl);
-        
+
         if (!response.IsSuccessStatusCode)
         {
             var errorContent = await response.Content.ReadAsStringAsync();
@@ -54,22 +54,24 @@ public class FigmaClient
         var content = await response.Content.ReadAsStringAsync();
         var doc = JObject.Parse(content);
 
-        Console.WriteLine($"🔍 Looking for frame: '{frameName}'");
+        // Find the "App" frame at the top level
+        var topLevelFrames = doc["document"]?["children"];
+        var appFrame = topLevelFrames?.FirstOrDefault(f => f["name"]?.ToString() == "App");
 
-        // Debug: Print ALL frames recursively
-        var canvas = doc["document"]?["children"]?.FirstOrDefault();
-        if (canvas != null)
+        if (appFrame == null)
         {
-            Console.WriteLine("📋 All available frames and components (recursive):");
-            PrintAllFramesRecursively(canvas, 0);
+            throw new Exception("Top-level frame 'App' not found. Please check your Figma file structure.");
         }
 
-        // Search for frame recursively in all children
-        var frameId = FindFrameRecursively(canvas, frameName);
-        
+        Console.WriteLine("📋 All available frames and components under 'App' (recursive):");
+        PrintAllFramesRecursively(appFrame, 0);
+
+        // Search for the requested frame recursively under "App"
+        var frameId = FindFrameRecursively(appFrame, frameName);
+
         if (string.IsNullOrEmpty(frameId))
         {
-            throw new Exception($"Frame '{frameName}' not found. Check the available frames listed above.");
+            throw new Exception($"Frame '{frameName}' not found under 'App'. Check the available frames listed above.");
         }
 
         Console.WriteLine($"✅ Found frame '{frameName}' with ID: {frameId}");
