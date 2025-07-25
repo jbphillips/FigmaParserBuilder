@@ -2,6 +2,7 @@ using FigmaParser.Models;
 using Newtonsoft.Json.Linq;
 using Scriban;
 using System.Text;
+using RazorLight;
 
 namespace FigmaParser
 {
@@ -37,6 +38,13 @@ namespace FigmaParser
         {
             var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);
             return GenerateCompletePage(componentTree);
+        }
+
+        // Add this new method to your FigmaParser class
+        public async Task<string> GenerateHtmlPreviewAsync(string fileKey, string frameName)
+        {
+            var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);
+            return await RenderComponentToHtml(componentTree);
         }
 
         private ComponentTree ParseNode(JToken? node)
@@ -585,6 +593,41 @@ namespace Pages
             }
 
             return dependencies;
+        }
+
+        private async Task<string> RenderComponentToHtml(ComponentTree tree)
+        {
+            var engine = new RazorLightEngineBuilder()
+                .UseFileSystemProject(Directory.GetCurrentDirectory())
+                .UseMemoryCachingProvider()
+                .Build();
+
+            // Create a simple HTML template
+            var htmlTemplate = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@Model.PageTitle</title>
+    <style>
+        @Model.Styles
+    </style>
+</head>
+<body>
+    <div class=""@Model.CssClass"">
+        @Raw(Model.Content)
+    </div>
+</body>
+</html>";
+
+            var model = new
+            {
+                PageTitle = tree.Name,
+                CssClass = $"{tree.Name.ToLower()}-page",
+                Content = GenerateInlineHtml(tree, 0),
+                Styles = GenerateAllPageStyles(tree)
+            };
+
+            return await engine.CompileRenderStringAsync("htmlPreview", htmlTemplate, model);
         }
     }
 }

@@ -4,8 +4,7 @@ using FigmaParser.Models;
 using FigmaParser;
 
 var argsDict = args
-    .Select(arg => arg.Split('='))
-    .Where(p => p.Length == 2)
+    .Select(arg => arg.Contains('=') ? arg.Split('=') : new[] { arg, "true" })
     .ToDictionary(p => p[0].TrimStart('-'), p => p[1]);
 
 string? fileKey = argsDict.GetValueOrDefault("file");
@@ -100,6 +99,42 @@ try
         Console.WriteLine($"🎉 Successfully generated {razorComponents.Count} Razor components in '{fullOutputPath}'");
         Console.WriteLine($"📁 Output folder created at: {fullOutputPath}");
     }
+
+    // Generate HTML from the razor using razorlight
+    bool generateHtml = argsDict.ContainsKey("html") || argsDict.ContainsKey("preview");
+
+    Console.WriteLine($"🔍 Debug: generateHtml = {generateHtml}");
+    Console.WriteLine($"🔍 Debug: html arg present = {argsDict.ContainsKey("html")}");
+    Console.WriteLine($"🔍 Debug: preview arg present = {argsDict.ContainsKey("preview")}");
+
+    if (generateHtml)
+    {
+        Console.WriteLine("🌐 Generating HTML preview...");
+        
+        try
+        {
+            var htmlContent = await figmaParser.GenerateHtmlPreviewAsync(fileKey, frameName);
+            
+            var htmlFilePath = Path.Combine(fullOutputPath, $"{frameName.Replace(" ", "")}_Preview.html");
+            await File.WriteAllTextAsync(htmlFilePath, htmlContent);
+            
+            Console.WriteLine($"✅ Generated HTML preview: {htmlFilePath}");
+            Console.WriteLine($"🌐 Open in browser to view: file://{Path.GetFullPath(htmlFilePath)}");
+        }
+        catch (Exception htmlEx)
+        {
+            Console.WriteLine($"❌ HTML Generation Error: {htmlEx.Message}");
+            Console.WriteLine($"❌ HTML Stack Trace: {htmlEx.StackTrace}");
+            if (htmlEx.InnerException != null)
+            {
+                Console.WriteLine($"❌ HTML Inner Error: {htmlEx.InnerException.Message}");
+            }
+        }
+    }
+    else
+    {
+        Console.WriteLine("⚠️ HTML generation skipped - no --html or --preview flag detected");
+    }
 }
 catch (Exception ex)
 {
@@ -108,4 +143,5 @@ catch (Exception ex)
     {
         Console.WriteLine($"❌ Inner Error: {ex.InnerException.Message}");
     }
+    Console.WriteLine($"❌ Stack Trace: {ex.StackTrace}");
 }

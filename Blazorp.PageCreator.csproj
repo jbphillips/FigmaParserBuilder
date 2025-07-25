@@ -7,6 +7,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PreserveCompilationContext>true</PreserveCompilationContext>
+  </PropertyGroup>
+
 	<ItemGroup>
 		<Content Remove="Components\**\*.*" />
 		<Compile Remove="Components\**\*.*" />
@@ -23,6 +27,7 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Components" Version="9.0.7" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+		<PackageReference Include="RazorLight" Version="2.3.1" />
 		<PackageReference Include="Scriban" Version="6.2.1" />
 	</ItemGroup>
 

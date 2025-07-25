@@ -105,3 +105,13 @@ dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame=
 dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Events" --output="Pages/Events"
 dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Profile" --output="Pages/Profile"
 ```
+
+# Generate HTML preview
+```
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Welcome Screen" --output="Pages" --html
+```
+
+# Or use --preview
+```
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Welcome Screen" --output="Pages" --preview
+```
