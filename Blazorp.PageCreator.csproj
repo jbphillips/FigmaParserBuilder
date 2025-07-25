@@ -8,9 +8,15 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<Content Remove="GeneratedComponents\**\*.*" />
-		<Compile Remove="GeneratedComponents\**\*.*" />
-		<None Include="GeneratedComponents\**\*.*" />
+		<Content Remove="Components\**\*.*" />
+		<Compile Remove="Components\**\*.*" />
+		<None Include="Components\**\*.*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Remove="Pages\**\*.*" />
+		<Compile Remove="Pages\**\*.*" />
+		<None Include="Pages\**\*.*" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -21,6 +27,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components" Version="9.0.7" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="Scriban" Version="6.2.1" />
 	</ItemGroup>

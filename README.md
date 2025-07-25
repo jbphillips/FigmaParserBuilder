@@ -28,12 +28,12 @@ A .NET 9 console application that converts Figma designs into Blazor Razor compo
 
 # List all available frames in a Figma file (use any frame name to see all)
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="NonExistent"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="NonExistent"
 ```
 
 # Test API connection with minimal frame
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
 ```
 
 
@@ -41,17 +41,17 @@ dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="
 
 # Generate from main desktop frame
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
 ```
 
 # Generate with custom output directory
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="MyComponents"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="MyComponents"
 ```
 
 # Generate from nested frame
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1"
 ```
 
 
@@ -59,17 +59,17 @@ dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="
 
 # Generate logo component only
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right"
 ```
 
 # Generate from different file (when you find the correct one)
 ```
-dotnet run --project Blazorp.PageCreator --file=NEW_FILE_KEY --frame="My Villages / Tabs"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="My Villages / Tabs"
 ```
 
 # Generate events page (when correct file is found)
 ```
-dotnet run --project Blazorp.PageCreator --file=NEW_FILE_KEY --frame="Events/Calendar"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Events/Calendar"
 ```
 
 
@@ -77,31 +77,31 @@ dotnet run --project Blazorp.PageCreator --file=NEW_FILE_KEY --frame="Events/Cal
 
 # Generate UI components to specific folder
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="UIComponents"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="UIComponents"
 ```
 
 # Generate pages to pages folder
 ```
-dotnet run --project Blazorp.PageCreator --file=NEW_FILE_KEY --frame="HomePage" --output="Pages"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="HomePage" --output="Pages"
 ```
 
 # Generate layouts to layouts folder
 ```
-dotnet run --project Blazorp.PageCreator --file=NEW_FILE_KEY --frame="MainLayout" --output="Layouts"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="MainLayout" --output="Layouts"
 ```
 
 ### Batch Processing Commands:
 
 # Generate multiple components (run sequentially)
 ```
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="Components/Desktop"
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1" --output="Components/Frame"
-dotnet run --project Blazorp.PageCreator --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right" --output="Components/Logo"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="Components/Desktop"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1" --output="Components/Frame"
+dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right" --output="Components/Logo"
 ```
 
 # Generate app screens (when correct file found)
 ```
-dotnet run --project Blazorp.PageCreator --file=CORRECT_FILE_KEY --frame="Home" --output="Pages/Home"
-dotnet run --project Blazorp.PageCreator --file=CORRECT_FILE_KEY --frame="Events" --output="Pages/Events"
-dotnet run --project Blazorp.PageCreator --file=CORRECT_FILE_KEY --frame="Profile" --output="Pages/Profile"
+dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Home" --output="Pages/Home"
+dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Events" --output="Pages/Events"
+dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Profile" --output="Pages/Profile"
 ```

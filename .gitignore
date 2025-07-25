@@ -42,7 +42,7 @@ bld/
 Generated\ Files/
 
 # Generated components (custom)
-GeneratedComponents/
+Components/
 
 # MSTest test Results
 [Tt]est[Rr]esult*/
