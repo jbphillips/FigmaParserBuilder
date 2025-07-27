@@ -14,7 +14,16 @@
 	<ItemGroup>
 		<Content Remove="Components\**\*.*" />
 		<Compile Remove="Components\**\*.*" />
+		<Compile Remove="DesignTokens\**" />
+		<Compile Remove="Pages\**" />
 		<None Include="Components\**\*.*" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Remove="DesignTokens\**" />
+	  <EmbeddedResource Remove="Pages\**" />
+	  <None Remove="DesignTokens\**" />
+	  <None Remove="Pages\**" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -29,6 +38,7 @@
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="RazorLight" Version="2.3.1" />
 		<PackageReference Include="Scriban" Version="6.2.1" />
+		<PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
 	</ItemGroup>
 
 </Project>

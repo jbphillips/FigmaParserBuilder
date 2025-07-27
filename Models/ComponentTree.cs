@@ -7,6 +7,7 @@ namespace FigmaParser.Models
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
         public string Type { get; set; } = "";
+        public ComponentType ComponentType { get; set; } = ComponentType.Auto; // Add this new property
         public StyleProperties Styles { get; set; } = new();
         public List<ComponentTree> Children { get; set; } = new();
         public Dictionary<string, object> Properties { get; set; } = new();
@@ -36,6 +37,8 @@ namespace FigmaParser.Models
         public string Name { get; set; } = "";
         public string Template { get; set; } = "";
         public string CodeBehind { get; set; } = "";
+        public string CssContent { get; set; } = ""; // Add this missing property
+        public ComponentType Type { get; set; } = ComponentType.Auto; // Add this missing property
         public List<string> Dependencies { get; set; } = new();
         public Dictionary<string, string> Parameters { get; set; } = new();
     }

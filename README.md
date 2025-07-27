@@ -115,3 +115,15 @@ dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --
 ```
 dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Welcome Screen" --output="Pages" --preview
 ```
+
+# Extract design tokens from a Figma file
+dotnet run --project Blazorp.PageCreator.csproj extract-tokens --file V30OyKe222fZXgJj9RhlzG
+
+# Scaffold a specific component from a Figma frame as a molecule
+dotnet run --project Blazorp.PageCreator.csproj scaffold-component --file V30OyKe222fZXgJj9RhlzG --frame "Card/Standard" --type molecule
+
+# Generate a preview page for a component
+dotnet run --project Blazorp.PageCreator.csproj generate-preview --component EventCard --route "/preview/event-card"
+
+# Generate the full component library from a Figma file
+dotnet run --project Blazorp.PageCreator.csproj scaffold-library --file V30OyKe222fZXgJj9RhlzG --output ./ComponentLibrary

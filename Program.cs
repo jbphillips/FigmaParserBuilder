@@ -1,147 +1,125 @@
-﻿using Scriban;
-using System.Text;
+﻿using System.CommandLine;
 using FigmaParser.Models;
 using FigmaParser;
+using FigmaParser.Services;
+using FigmaParser.Generators;
 
-var argsDict = args
-    .Select(arg => arg.Contains('=') ? arg.Split('=') : new[] { arg, "true" })
-    .ToDictionary(p => p[0].TrimStart('-'), p => p[1]);
+var rootCommand = new RootCommand("Figma to Blazor Component Library CLI Tool");
 
-string? fileKey = argsDict.GetValueOrDefault("file");
-string? frameName = argsDict.GetValueOrDefault("frame");
-string outputDir = argsDict.GetValueOrDefault("output", "GeneratedComponents");
+// Extract Tokens Command
+var extractTokensCommand = new Command("extract-tokens", "Extract design tokens from Figma");
+var fileOption = new Option<string>("--file", "Figma file key") { IsRequired = true };
+var outputOption = new Option<string>("--output", () => "DesignTokens", "Output directory");
+var tokenOption = new Option<string>("--token", "Figma access token (optional if configured)");
 
-// Enable page mode if --page flag is present or output contains "Page"
-bool pageMode = argsDict.ContainsKey("page") || outputDir.ToLower().Contains("page");
+extractTokensCommand.AddOption(fileOption);
+extractTokensCommand.AddOption(outputOption);
+extractTokensCommand.AddOption(tokenOption);
 
-if (string.IsNullOrWhiteSpace(fileKey))
+extractTokensCommand.SetHandler(async (string file, string output, string token) =>
 {
-    Console.WriteLine("❌ Please specify --file=YourFigmaFileKey");
-    Console.WriteLine("💡 Get file key from Figma URL: https://www.figma.com/file/FILE_KEY/..."); 
-    return;
-}
-
-if (string.IsNullOrWhiteSpace(frameName))
-{
-    Console.WriteLine("❌ Please specify --frame=YourFrameName");
-    return;
-}
-
-Console.WriteLine("🎨 Initializing Figma Parser...");
-
-// Initialize design tokens
-var designTokens = new DesignTokens();
-
-// Create Figma client and parser (token is now hardcoded)
-var figmaClient = new FigmaClient();
-var figmaParser = new FigmaParser.FigmaParser(figmaClient, designTokens);
-
-try
-{
-    Console.WriteLine($"📡 Fetching frame '{frameName}' from Figma...");
+    Console.WriteLine("🎨 Extracting design tokens from Figma...");
     
-    // Ensure output directory is created in the project directory
-    var projectDirectory = Directory.GetCurrentDirectory();
-    var fullOutputPath = Path.Combine(projectDirectory, outputDir);
-    Directory.CreateDirectory(fullOutputPath);
+    var client = new FigmaClient(token);
+    var tokenExtractor = new DesignTokenExtractor(client);
+    var tokens = await tokenExtractor.ExtractTokensAsync(file);
+    
+    var tokenGenerator = new TokenGenerator();
+    await tokenGenerator.GenerateTokenFilesAsync(tokens, output);
+    
+    Console.WriteLine($"✅ Design tokens extracted to: {output}");
+}, fileOption, outputOption, tokenOption);
 
-    if (pageMode)
-    {
-        Console.WriteLine("📄 Generating complete page...");
-        var page = await figmaParser.GeneratePageAsync(fileKey, frameName);
-        
-        var razorFilePath = Path.Combine(fullOutputPath, $"{page.Name}.razor");
-        var codeFilePath = Path.Combine(fullOutputPath, $"{page.Name}.razor.cs");
-        
-        await File.WriteAllTextAsync(razorFilePath, page.Template);
-        await File.WriteAllTextAsync(codeFilePath, page.CodeBehind);
-        
-        Console.WriteLine($"✅ Generated complete page: {page.Name}");
-        Console.WriteLine($"   📄 {razorFilePath}");
-        Console.WriteLine($"   📄 {codeFilePath}");
-        Console.WriteLine($"🎉 Page generation completed successfully!");
-    }
-    else
-    {
-        Console.WriteLine("🔧 Generating individual components...");
-        
-        // Parse Figma frame to component tree
-        var componentTree = await figmaParser.ParseFrameToComponentTreeAsync(fileKey, frameName);
-        Console.WriteLine($"✅ Parsed component tree with {componentTree.Children.Count} children");
+// Scaffold Component Command
+var scaffoldCommand = new Command("scaffold-component", "Generate a Razor component from Figma frame");
+var frameOption = new Option<string>("--frame", "Frame name in Figma") { IsRequired = true };
+var typeOption = new Option<ComponentType>("--type", () => ComponentType.Auto, "Component type (atom, molecule, organism, auto)");
+var namespaceOption = new Option<string>("--namespace", () => "Components", "Component namespace");
 
-        // Generate Razor components
-        var razorComponents = await figmaParser.GenerateRazorComponentsAsync(fileKey, frameName);
-        Console.WriteLine($"📁 Creating output directory: {fullOutputPath}");
+scaffoldCommand.AddOption(fileOption);
+scaffoldCommand.AddOption(frameOption);
+scaffoldCommand.AddOption(typeOption);
+scaffoldCommand.AddOption(outputOption);
+scaffoldCommand.AddOption(namespaceOption);
+scaffoldCommand.AddOption(tokenOption);
 
-        // Write generated components to files
-        foreach (var component in razorComponents)
-        {
-            var componentDir = Path.Combine(fullOutputPath, component.Name);
-
-            // Ensure the directory for the .razor and .razor.cs files exists (handles nested names)
-            Directory.CreateDirectory(componentDir);
-
-            var razorFilePath = Path.Combine(componentDir, $"{component.Name}.razor");
-            var codeFilePath = Path.Combine(componentDir, $"{component.Name}.razor.cs");
-
-            // Ensure parent directories exist for both files (in case component.Name contains slashes)
-            Directory.CreateDirectory(Path.GetDirectoryName(razorFilePath)!);
-            Directory.CreateDirectory(Path.GetDirectoryName(codeFilePath)!);
-
-            await File.WriteAllTextAsync(razorFilePath, component.Template);
-            await File.WriteAllTextAsync(codeFilePath, component.CodeBehind);
-
-            Console.WriteLine($"✅ Generated component: {component.Name}");
-            Console.WriteLine($"   📄 {razorFilePath}");
-            Console.WriteLine($"   📄 {codeFilePath}");
-        }
-
-        Console.WriteLine($"🎉 Successfully generated {razorComponents.Count} Razor components in '{fullOutputPath}'");
-        Console.WriteLine($"📁 Output folder created at: {fullOutputPath}");
-    }
-
-    // Generate HTML from the razor using razorlight
-    bool generateHtml = argsDict.ContainsKey("html") || argsDict.ContainsKey("preview");
-
-    Console.WriteLine($"🔍 Debug: generateHtml = {generateHtml}");
-    Console.WriteLine($"🔍 Debug: html arg present = {argsDict.ContainsKey("html")}");
-    Console.WriteLine($"🔍 Debug: preview arg present = {argsDict.ContainsKey("preview")}");
-
-    if (generateHtml)
-    {
-        Console.WriteLine("🌐 Generating HTML preview...");
-        
-        try
-        {
-            var htmlContent = await figmaParser.GenerateHtmlPreviewAsync(fileKey, frameName);
-            
-            var htmlFilePath = Path.Combine(fullOutputPath, $"{frameName.Replace(" ", "")}_Preview.html");
-            await File.WriteAllTextAsync(htmlFilePath, htmlContent);
-            
-            Console.WriteLine($"✅ Generated HTML preview: {htmlFilePath}");
-            Console.WriteLine($"🌐 Open in browser to view: file://{Path.GetFullPath(htmlFilePath)}");
-        }
-        catch (Exception htmlEx)
-        {
-            Console.WriteLine($"❌ HTML Generation Error: {htmlEx.Message}");
-            Console.WriteLine($"❌ HTML Stack Trace: {htmlEx.StackTrace}");
-            if (htmlEx.InnerException != null)
-            {
-                Console.WriteLine($"❌ HTML Inner Error: {htmlEx.InnerException.Message}");
-            }
-        }
-    }
-    else
-    {
-        Console.WriteLine("⚠️ HTML generation skipped - no --html or --preview flag detected");
-    }
-}
-catch (Exception ex)
+scaffoldCommand.SetHandler(async (string file, string frame, ComponentType type, string output, string ns, string token) =>
 {
-    Console.WriteLine($"❌ Error: {ex.Message}");
-    if (ex.InnerException != null)
+    Console.WriteLine($"🔧 Scaffolding {type} component from frame: {frame}");
+    
+    var client = new FigmaClient(token);
+    var designTokens = new DesignTokens(); // Add missing variable
+    var parser = new FigmaParser.FigmaParser(client, designTokens);
+    var generator = new ComponentGenerator();
+    
+    var componentTree = await parser.ParseFrameToComponentTreeAsync(file, frame);
+    var actualType = type == ComponentType.Auto ? ClassifyComponent(componentTree) : type;
+    
+    var component = await generator.GenerateComponentAsync(componentTree, actualType, ns);
+    await generator.WriteComponentAsync(component, output, actualType);
+    
+    Console.WriteLine($"✅ Generated {actualType} component: {component.Name}");
+}, fileOption, frameOption, typeOption, outputOption, namespaceOption, tokenOption);
+
+// Generate Preview Command
+var previewCommand = new Command("generate-preview", "Generate preview pages for components");
+var componentOption = new Option<string>("--component", "Component name to preview");
+var routeOption = new Option<string>("--route", "Route path for preview page");
+
+previewCommand.AddOption(componentOption);
+previewCommand.AddOption(routeOption);
+previewCommand.AddOption(outputOption);
+
+previewCommand.SetHandler(async (string component, string route, string output) =>
+{
+    Console.WriteLine($"📄 Generating preview page for: {component}");
+    
+    var previewGenerator = new PreviewPageGenerator();
+    await previewGenerator.GeneratePreviewAsync(component, route, output);
+    
+    Console.WriteLine($"✅ Preview page generated at: {route}");
+}, componentOption, routeOption, outputOption);
+
+// Scaffold Library Command
+var libraryCommand = new Command("scaffold-library", "Generate complete component library from Figma file");
+var structureOption = new Option<bool>("--atomic", () => true, "Use atomic design structure");
+
+libraryCommand.AddOption(fileOption);
+libraryCommand.AddOption(outputOption);
+libraryCommand.AddOption(structureOption);
+libraryCommand.AddOption(tokenOption);
+
+libraryCommand.SetHandler(async (string file, string output, bool atomic, string token) =>
+{
+    Console.WriteLine("🏗️  Scaffolding complete component library...");
+    
+    var libraryGenerator = new ComponentLibraryGenerator(new FigmaClient(token));
+    await libraryGenerator.GenerateLibraryAsync(file, output, atomic);
+    
+    Console.WriteLine($"✅ Component library generated in: {output}");
+}, fileOption, outputOption, structureOption, tokenOption);
+
+rootCommand.AddCommand(extractTokensCommand);
+rootCommand.AddCommand(scaffoldCommand);
+rootCommand.AddCommand(previewCommand);
+rootCommand.AddCommand(libraryCommand);
+
+return await rootCommand.InvokeAsync(args);
+
+static ComponentType ClassifyComponent(ComponentTree tree)
+{
+    var descendantCount = CountDescendants(tree);
+    var hasInteraction = tree.Properties.ContainsKey("onClick") || tree.Type.Contains("BUTTON");
+    
+    return descendantCount switch
     {
-        Console.WriteLine($"❌ Inner Error: {ex.InnerException.Message}");
-    }
-    Console.WriteLine($"❌ Stack Trace: {ex.StackTrace}");
+        <= 3 when hasInteraction => ComponentType.Atom,
+        <= 8 => ComponentType.Molecule,
+        _ => ComponentType.Organism
+    };
+}
+
+static int CountDescendants(ComponentTree tree)
+{
+    return tree.Children.Sum(child => 1 + CountDescendants(child));
 }
