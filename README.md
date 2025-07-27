@@ -1,6 +1,8 @@
-﻿# Blazorp PageCreator
+﻿# Blazor Design Component Library
 
-A .NET 9 console application that converts Figma designs into Blazor Razor components. This tool connects to the Figma API, parses design frames, and generates corresponding Razor components with proper styling and structure.
+A CLI-powered system that extracts Figma design files into a modular Razor component library for Blazor Hybrid 
+applications. It bridges design and development by generating styled, reusable components across atoms, 
+molecules, organisms, templates, and full pages.
 
 ## Features
 
@@ -22,99 +24,6 @@ A .NET 9 console application that converts Figma designs into Blazor Razor compo
 1. Clone the repository
 2. Navigate to the project directory
 3. Restore dependencies:
-
-
-### Discovery Commands:
-
-# List all available frames in a Figma file (use any frame name to see all)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="NonExistent"
-```
-
-# Test API connection with minimal frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
-```
-
-
-### Basic Generation Commands:
-
-# Generate from main desktop frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
-```
-
-# Generate with custom output directory
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="MyComponents"
-```
-
-# Generate from nested frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1"
-```
-
-
-### Target Specific Components:
-
-# Generate logo component only
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right"
-```
-
-# Generate from different file (when you find the correct one)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="My Villages / Tabs"
-```
-
-# Generate events page (when correct file is found)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Events/Calendar"
-```
-
-
-### Organize Output Commands:
-
-# Generate UI components to specific folder
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="UIComponents"
-```
-
-# Generate pages to pages folder
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="HomePage" --output="Pages"
-```
-
-# Generate layouts to layouts folder
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="MainLayout" --output="Layouts"
-```
-
-### Batch Processing Commands:
-
-# Generate multiple components (run sequentially)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="Components/Desktop"
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1" --output="Components/Frame"
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right" --output="Components/Logo"
-```
-
-# Generate app screens (when correct file found)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Home" --output="Pages/Home"
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Events" --output="Pages/Events"
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Profile" --output="Pages/Profile"
-```
-
-# Generate HTML preview
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Welcome Screen" --output="Pages" --html
-```
-
-# Or use --preview
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Welcome Screen" --output="Pages" --preview
-```
 
 # Extract design tokens from a Figma file
 dotnet run --project Blazorp.PageCreator.csproj extract-tokens --file V30OyKe222fZXgJj9RhlzG
