@@ -25,6 +25,96 @@ molecules, organisms, templates, and full pages.
 2. Navigate to the project directory
 3. Restore dependencies:
 
+
+# Blazor Design Component Library
+
+A CLI-powered system that extracts Figma design files into a modular Razor component library for Blazor Hybrid applications. It bridges design and development by generating styled, reusable components across atoms, molecules, organisms, templates, and full pages.
+
+---
+
+## 🔍 Why We Built It
+
+Blazor lacks native tooling to scaffold reusable UI components from design systems. This library solves:
+- Manual recreation of layouts
+- Design inconsistencies
+- Redundant markup across pages
+- Poor scalability for rebranding
+
+This tool converts verified Figma frames into functional UI components with design fidelity and semantic structure.
+
+## 🧱 Atomic Architecture
+
+| Layer         | Purpose                                        | Examples              |
+|---------------|------------------------------------------------|-----------------------|
+| Atoms         | UI primitives                                  | Button, Icon          |
+| Molecules     | Small clusters                                 | InputGroup, CardHeader|
+| Organisms     | Full sections                                  | EventsList, VenueFilter|
+| Templates     | Layout scaffolds                               | FilterView            |
+| Pages         | Full UI views                                  | Dashboard             |
+
+---
+
+## ⚙ CLI Command
+
+```bash
+
+dotnet run --project Blazorp.PageCreator scaffold-library  --file V30OyKe222fZXgJj9RhlzG  --output ./ComponentLibrary
+
+````
+
+
+🧠 Folder Output
+
+ComponentLibrary/
+├── Atoms/
+│   └── Button.razor + .razor.css
+├── Molecules/
+│   └── CardHeader.razor
+├── Organisms/
+│   └── EventsList.razor
+├── Templates/
+│   └── FilterView.razor
+├── Pages/
+│   └── Dashboard.razor
+├── PreviewPages/
+│   └── EventCardPreview.razor
+├── DesignTokens/
+│   └── colors.json, spacing.json
+
+🎨 Styling Strategy
+
+- Each component gets a .razor.css file
+
+- CSS tokens extracted from design (var(--token))
+
+- Optional runtime theming via DesignTokenService
+
+🚀 Usage
+
+```
+@using YourLibrary.Components.Atoms 
+
+<DesignButton Text="Save" OnClick="@HandleSave" />
+
+
+@using YourLibrary.Components.Organisms
+
+<EventsList Events="@UpcomingEvents" />
+
+```
+
+🌟 Benefits
+
+🔒 Design fidelity preserved
+
+🧩 Components reused across pages
+
+🕒 Rapid implementation
+
+🎯 Shared visual language between teams
+
+-------------------------------------------------------------------------
+
 # Extract design tokens from a Figma file
 dotnet run --project Blazorp.PageCreator.csproj extract-tokens --file V30OyKe222fZXgJj9RhlzG
 
