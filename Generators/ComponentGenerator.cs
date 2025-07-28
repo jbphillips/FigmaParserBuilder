@@ -1,4 +1,4 @@
-using FigmaParser.Models;
+﻿using FigmaParser.Models;
 using Scriban;
 using System.Text;
 
@@ -28,6 +28,12 @@ namespace FigmaParser.Generators
 
         public async Task WriteComponentAsync(RazorComponent component, string outputPath, ComponentType type)
         {
+            // Validate before writing
+            if (!ValidateRazorContent(component.Template))
+            {
+                Console.WriteLine($"⚠️  Validation failed for component: {component.Name}");
+            }
+            
             var typeFolder = type.ToString().ToLower() + "s";
             var componentPath = Path.Combine(outputPath, "Components", typeFolder, component.Name);
             Directory.CreateDirectory(componentPath);
@@ -43,6 +49,40 @@ namespace FigmaParser.Generators
             await File.WriteAllTextAsync(
                 Path.Combine(componentPath, $"{component.Name}.razor.css"), 
                 component.CssContent);
+                
+            Console.WriteLine($"✅ Generated component: {component.Name}");
+        }
+
+        private bool ValidateRazorContent(string razorContent)
+        {
+            var issues = new List<string>();
+            
+            // Check for malformed HTML tags
+            if (razorContent.Contains("< class=") || razorContent.Contains("</>"))
+            {
+                issues.Add("Malformed HTML tags detected");
+            }
+            
+            // Check for dynamic tag issues
+            if (razorContent.Contains("{{") && razorContent.Contains("}}") && 
+                (razorContent.Contains("<{{") || razorContent.Contains("}}>")) )
+            {
+                issues.Add("Unresolved template variables in HTML tags");
+            }
+            
+            // Check for missing @using directive
+            if (!razorContent.Contains("@using Microsoft.AspNetCore.Components"))
+            {
+                issues.Add("Missing @using Microsoft.AspNetCore.Components directive");
+            }
+            
+            if (issues.Any())
+            {
+                Console.WriteLine($"Component validation issues: {string.Join(", ", issues)}");
+                return false;
+            }
+            
+            return true;
         }
 
         private async Task<string> GenerateRazorContentAsync(ComponentTree tree, string template)
@@ -51,13 +91,14 @@ namespace FigmaParser.Generators
             
             var model = new
             {
-                ComponentName = tree.Name,
-                HasChildren = tree.Children.Any(),
-                Children = tree.Children.Select(MapToTemplateChild),
-                HasText = tree.Type == "TEXT",
-                TextContent = tree.Properties.GetValueOrDefault("characters", ""),
-                CssClass = $"{tree.Name.ToLower()}-component",
-                Styles = MapStylesToTemplate(tree.Styles)
+                component_name = tree.Name,
+                has_children = tree.Children.Any(),
+                children = tree.Children.Select(MapToTemplateChild),
+                has_text = tree.Type == "TEXT",
+                text_content = tree.Properties.GetValueOrDefault("characters", ""),
+                css_class = $"{tree.Name.ToLower()}-component",
+                styles = MapStylesToTemplate(tree.Styles),
+                tag_name = GetHtmlTag(tree.Type)
             };
             
             return await templateObj.RenderAsync(model);
@@ -67,14 +108,14 @@ namespace FigmaParser.Generators
         {
             return new
             {
-                Name = child.Name,
-                Type = child.Type,
-                IsText = child.Type == "TEXT",
-                Content = child.Properties.GetValueOrDefault("characters", ""),
-                TagName = GetHtmlTag(child.Type),
-                CssClass = $"{child.Name.ToLower()}",
-                HasChildren = child.Children.Any(),
-                Children = child.Children.Select(MapToTemplateChild)
+                name = child.Name,
+                type = child.Type,
+                is_text = child.Type == "TEXT",
+                content = child.Properties.GetValueOrDefault("characters", ""),
+                tag_name = GetHtmlTag(child.Type),
+                css_class = $"{child.Name.ToLower()}",
+                has_children = child.Children.Any(),
+                children = child.Children.Select(MapToTemplateChild)
             };
         }
 
@@ -111,13 +152,13 @@ namespace FigmaParser.Generators
             return @"
 @using Microsoft.AspNetCore.Components
 
-<{{ tag_name }} class=""{{ css_class }}"" @attributes=""AdditionalAttributes"">
+<div class=""{{ css_class }}"" @attributes=""AdditionalAttributes"">
     {{~ if has_text ~}}
         {{ text_content }}
     {{~ else ~}}
         @ChildContent
     {{~ end ~}}
-</{{ tag_name }}>
+</div>
 ";
         }
 
@@ -135,11 +176,11 @@ namespace FigmaParser.Generators
         {{~ if child.is_text ~}}
             <span class=""{{ child.css_class }}"">{{ child.content }}</span>
         {{~ else ~}}
-            <{{ child.tag_name }} class=""{{ child.css_class }}"">
+            <div class=""{{ child.css_class }}"">
                 {{~ if child.has_children ~}}
                     @* Render child content *@
                 {{~ end ~}}
-            </{{ child.tag_name }}>
+            </div>
         {{~ end ~}}
     {{~ end ~}}
     
@@ -165,11 +206,11 @@ namespace FigmaParser.Generators
             {{~ if child.is_text ~}}
                 <div class=""text-block {{ child.css_class }}"">{{ child.content }}</div>
             {{~ else ~}}
-                <{{ child.tag_name }} class=""{{ child.css_class }}"">
+                <div class=""{{ child.css_class }}"">
                     {{~ if child.has_children ~}}
                         @* Render nested content *@
                     {{~ end ~}}
-                </{{ child.tag_name }}>
+                </div>
             {{~ end ~}}
         {{~ end ~}}
         
@@ -336,11 +377,14 @@ namespace {{ namespace }}
             return figmaType switch
             {
                 "TEXT" => "span",
-                "FRAME" => "div",
+                "FRAME" => "div", 
                 "RECTANGLE" => "div",
                 "ELLIPSE" => "div",
+                "GROUP" => "div",
                 "INSTANCE" when figmaType.Contains("Button") => "button",
-                _ => "div"
+                "COMPONENT" => "div",
+                "COMPONENT_SET" => "div",
+                _ => "div" // Default to div for safety
             };
         }
 
