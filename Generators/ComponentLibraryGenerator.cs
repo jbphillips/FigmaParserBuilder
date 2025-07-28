@@ -47,9 +47,17 @@ namespace FigmaParser.Generators
         {
             var componentGenerator = new ComponentGenerator();
             var previewGenerator = new PreviewPageGenerator();
+            var generatedNames = new HashSet<string>(); // Track generated names
             
             foreach (var component in components)
             {
+                // Skip duplicates
+                if (generatedNames.Contains(component.Name))
+                {
+                    Console.WriteLine($"⚠️  Skipping duplicate component: {component.Name}");
+                    continue;
+                }
+                
                 Console.WriteLine($"🔧 Generating: {component.Name}");
                 
                 var razorComponent = await componentGenerator.GenerateComponentAsync(
@@ -60,6 +68,8 @@ namespace FigmaParser.Generators
                 var route = $"/preview/{component.Name.ToLower()}";
                 await previewGenerator.GeneratePreviewAsync(
                     component.Name, route, outputPath);
+                    
+                generatedNames.Add(component.Name); // Track generated component
             }
         }
 
@@ -159,9 +169,7 @@ Auto-generated Blazor component library from Figma designs.
 - Organisms: {organisms}
 - Total: {components.Count}
 
-## Usageservices.AddComponentLibrary();
-`````
-## Components
+## Usageservices.AddComponentLibrary();## Components
 {BuildComponentList(components)}
 """;
         }

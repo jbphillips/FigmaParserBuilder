@@ -26,6 +26,7 @@ namespace FigmaParser.Generators
             return $@"
 @page ""{route}""
 @using Components
+@using Microsoft.AspNetCore.Components.Web
 
 <PageTitle>{componentName} Preview</PageTitle>
 
@@ -53,16 +54,6 @@ namespace FigmaParser.Generators
             <{componentName} class=""variant-large"" Text=""Large Size"" />
         </div>
     </section>
-    
-    <section class=""preview-code"">
-        <h2>Usage Examples</h2>
-        <pre><code>
-&lt;{componentName} Text=""Your content here"" /&gt;
-&lt;{componentName} class=""custom-class""&gt;
-    &lt;ChildContent&gt;Custom content&lt;/ChildContent&gt;
-&lt;/{componentName}&gt;
-        </code></pre>
-    </section>
 </div>
 
 <style>
@@ -70,11 +61,6 @@ namespace FigmaParser.Generators
         max-width: 1200px;
         margin: 0 auto;
         padding: 2rem;
-    }}
-    
-    .preview-header {{
-        margin-bottom: 3rem;
-        text-align: center;
     }}
     
     .component-preview {{
@@ -90,13 +76,6 @@ namespace FigmaParser.Generators
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 1rem;
         margin: 1rem 0;
-    }}
-    
-    .preview-code pre {{
-        background: #f5f5f5;
-        padding: 1rem;
-        border-radius: 4px;
-        overflow-x: auto;
     }}
 </style>";
         }

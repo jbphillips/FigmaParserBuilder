@@ -67,12 +67,13 @@ namespace FigmaParser.Generators
         {
             var serviceCode = @"
 using Microsoft.Extensions.DependencyInjection;
+using FigmaParser.Models;
 
-namespace DesignTokens
+namespace ComponentLibrary.DesignTokens
 {
     public class DesignTokenService
     {
-        private readonly DesignTokens _tokens;
+        private readonly FigmaParser.Models.DesignTokens _tokens;
 
         public DesignTokenService()
         {
@@ -98,10 +99,10 @@ namespace DesignTokens
             };
         }
 
-        private DesignTokens LoadTokens()
+        private FigmaParser.Models.DesignTokens LoadTokens()
         {
             // Load from embedded resource or configuration
-            return new DesignTokens(); // Implement token loading
+            return new FigmaParser.Models.DesignTokens(); // Implement token loading
         }
     }
 
