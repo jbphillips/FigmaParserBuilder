@@ -60,8 +60,16 @@ namespace FigmaParser.Generators
                 
                 Console.WriteLine($"🔧 Generating: {component.Name}");
                 
+                // Generate proper namespace based on component type and name
+                var typeFolder = component.ComponentType.ToString().ToLower() + "s";
+                var componentFolder = Path.Combine(outputPath, "Components", typeFolder, component.Name); // Use exact casing!
+                Directory.CreateDirectory(componentFolder);
+
+                var properNamespace = $"ComponentLibrary.Components.{typeFolder}.{component.Name}";
+
                 var razorComponent = await componentGenerator.GenerateComponentAsync(
-                    component, component.ComponentType, "Components");
+                    component, component.ComponentType, properNamespace);
+
                 await componentGenerator.WriteComponentAsync(
                     razorComponent, outputPath, component.ComponentType);
                 

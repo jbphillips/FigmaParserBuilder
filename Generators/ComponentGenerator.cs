@@ -397,5 +397,39 @@ namespace {{ namespace }}
                 
             return dependencies;
         }
+
+        public async Task GenerateComponents(List<ComponentTree> components, string outputPath)
+        {
+            var componentGenerator = new ComponentGenerator();
+            var previewGenerator = new PreviewPageGenerator();
+            var generatedNames = new HashSet<string>(); // Track generated names
+            
+            foreach (var component in components)
+            {
+                // Skip duplicates
+                if (generatedNames.Contains(component.Name))
+                {
+                    Console.WriteLine($"⚠️  Skipping duplicate component: {component.Name}");
+                    continue;
+                }
+                
+                Console.WriteLine($"🔧 Generating: {component.Name}");
+                
+                // 🔧 FIX: Generate proper namespace based on component type and name
+                var typeFolder = component.ComponentType.ToString().ToLower() + "s";
+                var properNamespace = $"ComponentLibrary.Components.{typeFolder}.{component.Name}";
+                
+                var razorComponent = await componentGenerator.GenerateComponentAsync(
+                    component, component.ComponentType, properNamespace); // ✅ Use proper namespace
+                await componentGenerator.WriteComponentAsync(
+                    razorComponent, outputPath, component.ComponentType);
+                
+                var route = $"/preview/{component.Name.ToLower()}";
+                await previewGenerator.GeneratePreviewAsync(
+                    component.Name, route, outputPath);
+                    
+                generatedNames.Add(component.Name); // Track generated component
+            }
+        }
     }
 }
