@@ -115,12 +115,9 @@ namespace FigmaParser.Generators
 
         private async Task CreateGlobalStyles(string outputPath)
         {
-            var wwwPath = Path.Combine(outputPath, "wwwroot");
-            Directory.CreateDirectory(wwwPath);
-            
-            var cssContent = BuildGlobalCssContent();
-            var cssPath = Path.Combine(wwwPath, "global.css");
-            await File.WriteAllTextAsync(cssPath, cssContent);
+            // Don't create wwwroot folder to avoid static asset conflicts
+            // Components will use inline styles instead
+            Console.WriteLine("ℹ️  Skipping wwwroot creation to prevent static asset conflicts");
         }
 
         private string BuildProjectFileContent()
@@ -136,6 +133,7 @@ namespace FigmaParser.Generators
     <SingleProject>true</SingleProject>
     <!-- Prevent static web asset conflicts when consumed by MAUI -->
     <StaticWebAssetBasePath>_content/ComponentLibrary</StaticWebAssetBasePath>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
     <DisableStaticWebAssetProjectReferences>true</DisableStaticWebAssetProjectReferences>
   </PropertyGroup>
   

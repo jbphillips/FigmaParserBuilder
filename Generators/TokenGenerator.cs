@@ -67,42 +67,52 @@ namespace FigmaParser.Generators
         {
             var serviceCode = @"
 using Microsoft.Extensions.DependencyInjection;
-using FigmaParser.Models;
 
 namespace ComponentLibrary.DesignTokens
 {
     public class DesignTokenService
     {
-        private readonly FigmaParser.Models.DesignTokens _tokens;
-
-        public DesignTokenService()
-        {
-            _tokens = LoadTokens();
-        }
-
         public string GetColor(string category, string name)
         {
-            return _tokens.Colors.TryGetValue(category, out var colors) && 
-                   colors.TryGetValue(name, out var color) ? color : ""#000000"";
+            // Simple color mapping - can be expanded based on your design tokens
+            return (category.ToLower(), name.ToLower()) switch
+            {
+                (""primary"", ""main"") => ""#1976d2"",
+                (""primary"", ""light"") => ""#42a5f5"",
+                (""primary"", ""dark"") => ""#1565c0"",
+                (""secondary"", ""main"") => ""#dc004e"",
+                (""neutral"", ""white"") => ""#ffffff"",
+                (""neutral"", ""black"") => ""#000000"",
+                (""neutral"", ""gray"") => ""#9e9e9e"",
+                _ => ""#000000""
+            };
         }
 
         public string GetSpacing(string size)
         {
             return size.ToLower() switch
             {
-                ""xs"" => _tokens.Spacing.ExtraSmall,
-                ""sm"" => _tokens.Spacing.Small,
-                ""md"" => _tokens.Spacing.Medium,
-                ""lg"" => _tokens.Spacing.Large,
-                ""xl"" => _tokens.Spacing.ExtraLarge,
-                _ => _tokens.Spacing.Medium
+                ""xs"" => ""4px"",
+                ""sm"" => ""8px"",
+                ""md"" => ""16px"",
+                ""lg"" => ""24px"",
+                ""xl"" => ""32px"",
+                _ => ""16px""
             };
         }
 
-        private FigmaParser.Models.DesignTokens LoadTokens()
+        public string GetFontSize(string size)
         {
-            // Load from embedded resource or configuration
-            return new FigmaParser.Models.DesignTokens(); // Implement token loading
+            return size.ToLower() switch
+            {
+                ""xs"" => ""12px"",
+                ""sm"" => ""14px"",
+                ""md"" => ""16px"",
+                ""lg"" => ""18px"",
+                ""xl"" => ""24px"",
+                ""xxl"" => ""32px"",
+                _ => ""16px""
+            };
         }
     }
 

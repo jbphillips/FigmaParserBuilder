@@ -144,3 +144,36 @@ dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output .
 
 # Generate preview page registry without index components
 dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --generate-index false
+
+
+**🎬What Blazorp.PageCreator Does:**
+When you run the CLI tool with the generate-library command, it will:
+1.	Analyze the Figma file (destination url) - Discovers all components from Figma design
+2.  Generate Razor components - Creates .razor, .razor.cs, and .razor.css files for each component
+3.	Create project structure - Generates the complete ComponentLibrary.csproj
+4.	Extract design tokens - Creates DesignTokenService.cs without FigmaParser dependencies
+5.	Generate documentation - Creates README and preview pages
+6.	Add service extensions - Creates ServiceCollectionExtensions.cs for DI registration
+	
+**🏃‍♂️‍➡️How to Run It:**
+```
+cd "C:\Users\jammi\GitLab\NET projects\FigmaParserBuilder"
+dotnet run -- generate-library --file V30OyKe222fZXgJj9RhlzG --output "C:\Users\jammi\GitLab\NET projects\ComponentLibrary"
+```
+
+**🎁What You'll Get:**
+After running, the ComponentLibrary will contain:
+- MAUI-compatible .csproj file (with static assets)
+- Generated Razor components organized by type (atoms/molecules/organisms)
+- Standalone DesignTokenService (no FigmaParser dependencies)
+- ServiceCollectionExtensions for DI registration
+- Preview pages for testing components
+- Documentation with component lists
+
+**📳The Shell Project:**
+- Project reference the ComponentLibrary
+- Use components like <Homecardslider> in razor pages
+- Register services with builder.Services.AddComponentLibrary()
+- Navigate to previews with routes like /preview/buttons
+
+You'll get a complete, ready-to-use ComponentLibrary that's fully compatible with Blazor Hybrid Shell project

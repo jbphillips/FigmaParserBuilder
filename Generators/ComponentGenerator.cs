@@ -262,22 +262,80 @@ namespace {{ namespace }}
             
             cssBuilder.AppendLine($"{className} {{");
             
+            // Add base styling for better visual appearance
+            cssBuilder.AppendLine($"    box-sizing: border-box;");
+            cssBuilder.AppendLine($"    position: relative;");
+            
             if (!string.IsNullOrEmpty(tree.Styles.Display))
                 cssBuilder.AppendLine($"    display: {tree.Styles.Display};");
+            else
+                cssBuilder.AppendLine($"    display: flex;"); // Default to flex for better layout
+                
             if (!string.IsNullOrEmpty(tree.Styles.FlexDirection))
                 cssBuilder.AppendLine($"    flex-direction: {tree.Styles.FlexDirection};");
+            else
+                cssBuilder.AppendLine($"    flex-direction: column;"); // Default column layout
+                
             if (!string.IsNullOrEmpty(tree.Styles.BackgroundColor))
-                cssBuilder.AppendLine($"    background-color: var(--color-background, {tree.Styles.BackgroundColor});");
+                cssBuilder.AppendLine($"    background-color: {tree.Styles.BackgroundColor};");
+            else if (componentName.ToLower().Contains("card"))
+                cssBuilder.AppendLine($"    background-color: #ffffff;"); // Default card background
+                
             if (!string.IsNullOrEmpty(tree.Styles.TextColor))
-                cssBuilder.AppendLine($"    color: var(--color-text, {tree.Styles.TextColor});");
+                cssBuilder.AppendLine($"    color: {tree.Styles.TextColor};");
+            else
+                cssBuilder.AppendLine($"    color: #333333;"); // Default text color
+                
             if (!string.IsNullOrEmpty(tree.Styles.Padding))
                 cssBuilder.AppendLine($"    padding: {tree.Styles.Padding};");
+            else if (componentName.ToLower().Contains("card"))
+                cssBuilder.AppendLine($"    padding: 16px;"); // Default card padding
+                
             if (!string.IsNullOrEmpty(tree.Styles.BorderRadius))
                 cssBuilder.AppendLine($"    border-radius: {tree.Styles.BorderRadius};");
+            else if (componentName.ToLower().Contains("card"))
+                cssBuilder.AppendLine($"    border-radius: 8px;"); // Default card radius
+                
+            // Add component-specific styling
+            if (componentName.ToLower().Contains("card"))
+            {
+                cssBuilder.AppendLine($"    box-shadow: 0 2px 8px rgba(0,0,0,0.1);");
+                cssBuilder.AppendLine($"    min-height: 200px;");
+                cssBuilder.AppendLine($"    gap: 12px;");
+            }
+            else if (componentName.ToLower().Contains("button"))
+            {
+                cssBuilder.AppendLine($"    background-color: #007bff;");
+                cssBuilder.AppendLine($"    color: white;");
+                cssBuilder.AppendLine($"    border: none;");
+                cssBuilder.AppendLine($"    padding: 12px 24px;");
+                cssBuilder.AppendLine($"    border-radius: 6px;");
+                cssBuilder.AppendLine($"    cursor: pointer;");
+                cssBuilder.AppendLine($"    font-weight: 500;");
+                cssBuilder.AppendLine($"    transition: all 0.2s ease;");
+            }
+            else if (componentName.ToLower().Contains("nav"))
+            {
+                cssBuilder.AppendLine($"    background-color: #2c5530;");
+                cssBuilder.AppendLine($"    color: white;");
+                cssBuilder.AppendLine($"    padding: 12px 16px;");
+                cssBuilder.AppendLine($"    flex-direction: row;");
+                cssBuilder.AppendLine($"    justify-content: space-between;");
+                cssBuilder.AppendLine($"    align-items: center;");
+            }
                 
             cssBuilder.AppendLine("}");
             
-            // Generate child styles recursively
+            // Add hover states for interactive components
+            if (componentName.ToLower().Contains("button"))
+            {
+                cssBuilder.AppendLine($"\n{className}:hover {{");
+                cssBuilder.AppendLine($"    background-color: #0056b3;");
+                cssBuilder.AppendLine($"    transform: translateY(-1px);");
+                cssBuilder.AppendLine("}");
+            }
+            
+            // Generate child styles recursively with better defaults
             GenerateChildCss(tree, cssBuilder, componentName);
             
             return cssBuilder.ToString();
@@ -290,13 +348,85 @@ namespace {{ namespace }}
                 var childClass = $".{parentName.ToLower()}-component .{child.Name.ToLower()}";
                 css.AppendLine($"\n{childClass} {{");
                 
+                // Apply child-specific styling
                 if (!string.IsNullOrEmpty(child.Styles.FontSize))
-                    css.AppendLine($"    font-size: var(--font-size-{child.Name.ToLower()}, {child.Styles.FontSize});");
+                    css.AppendLine($"    font-size: {child.Styles.FontSize};");
+                else if (child.Type == "TEXT")
+                    css.AppendLine($"    font-size: 14px;"); // Default text size
+                    
                 if (!string.IsNullOrEmpty(child.Styles.FontWeight))
                     css.AppendLine($"    font-weight: {child.Styles.FontWeight};");
                     
+                if (!string.IsNullOrEmpty(child.Styles.BackgroundColor))
+                    css.AppendLine($"    background-color: {child.Styles.BackgroundColor};");
+                    
+                if (!string.IsNullOrEmpty(child.Styles.TextColor))
+                    css.AppendLine($"    color: {child.Styles.TextColor};");
+                    
+                // Add default spacing and layout
+                if (child.Children.Any())
+                {
+                    css.AppendLine($"    display: flex;");
+                    css.AppendLine($"    flex-direction: column;");
+                    css.AppendLine($"    gap: 8px;");
+                }
+                
+                // Component-specific child styling
+                var childNameLower = child.Name.ToLower();
+                if (childNameLower.Contains("photo") || childNameLower.Contains("image"))
+                {
+                    css.AppendLine($"    width: 100%;");
+                    css.AppendLine($"    height: 150px;");
+                    css.AppendLine($"    background-color: #f0f0f0;");
+                    css.AppendLine($"    border-radius: 6px;");
+                    css.AppendLine($"    background-image: url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"%23ccc\"><path d=\"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z\"/></svg>');");
+                    css.AppendLine($"    background-repeat: no-repeat;");
+                    css.AppendLine($"    background-position: center;");
+                    css.AppendLine($"    background-size: 48px;");
+                }
+                else if (childNameLower.Contains("pagination"))
+                {
+                    css.AppendLine($"    display: flex;");
+                    css.AppendLine($"    flex-direction: row;");
+                    css.AppendLine($"    gap: 8px;");
+                    css.AppendLine($"    justify-content: center;");
+                    css.AppendLine($"    margin: 12px 0;");
+                }
+                else if (childNameLower.Contains("rectangle") && parentName.ToLower().Contains("pagination"))
+                {
+                    css.AppendLine($"    width: 8px;");
+                    css.AppendLine($"    height: 8px;");
+                    css.AppendLine($"    border-radius: 50%;");
+                    css.AppendLine($"    background-color: #ddd;");
+                }
+                else if (childNameLower.Contains("arrow") || childNameLower.Contains("control"))
+                {
+                    css.AppendLine($"    display: flex;");
+                    css.AppendLine($"    align-items: center;");
+                    css.AppendLine($"    justify-content: center;");
+                    css.AppendLine($"    width: 40px;");
+                    css.AppendLine($"    height: 40px;");
+                    css.AppendLine($"    border-radius: 50%;");
+                    css.AppendLine($"    background-color: rgba(255,255,255,0.9);");
+                    css.AppendLine($"    cursor: pointer;");
+                    css.AppendLine($"    box-shadow: 0 2px 4px rgba(0,0,0,0.1);");
+                }
+                else if (childNameLower.Contains("tag"))
+                {
+                    css.AppendLine($"    position: absolute;");
+                    css.AppendLine($"    top: 12px;");
+                    css.AppendLine($"    right: 12px;");
+                    css.AppendLine($"    background-color: rgba(0,0,0,0.7);");
+                    css.AppendLine($"    color: white;");
+                    css.AppendLine($"    padding: 4px 8px;");
+                    css.AppendLine($"    border-radius: 4px;");
+                    css.AppendLine($"    font-size: 12px;");
+                    css.AppendLine($"    font-weight: 500;");
+                }
+                    
                 css.AppendLine("}");
                 
+                // Recursively generate styles for grandchildren
                 GenerateChildCss(child, css, parentName);
             }
         }
