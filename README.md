@@ -126,3 +126,21 @@ dotnet run --project Blazorp.PageCreator.csproj generate-preview --component Eve
 
 # Generate the full component library from a Figma file
 dotnet run --project Blazorp.PageCreator.csproj scaffold-library --file V30OyKe222fZXgJj9RhlzG --output ./ComponentLibrary
+
+-------	# Generate a full component library preview with custom output path
+
+# Generate preview page registry (standalone)
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary
+
+# Generate preview page registry with custom scan paths
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --scan-paths "./PreviewPages" "./TestPages"
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --scan-paths "./ComponentLibrary/PreviewPages"
+
+# Generate preview page registry with opt-out folders
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --opt-out-folders "Experimental" "Legacy"
+
+# Generate preview page registry without component names (minimal)
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --include-component-names false
+
+# Generate preview page registry without index components
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --generate-index false

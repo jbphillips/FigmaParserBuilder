@@ -3,6 +3,7 @@ using FigmaParser.Models;
 using FigmaParser;
 using FigmaParser.Services;
 using FigmaParser.Generators;
+using System.Text;
 
 var rootCommand = new RootCommand("Figma to Blazor Component Library CLI Tool");
 
@@ -99,10 +100,54 @@ libraryCommand.SetHandler(async (string file, string output, bool atomic, string
     Console.WriteLine($"✅ Component library generated in: {output}");
 }, fileOption, outputOption, structureOption, tokenOption);
 
+// Emit Preview Registry Command
+var emitPreviewRegistryCommand = new Command("emit-preview-registry", "Generate preview page registry for components");
+var scanPathsOption = new Option<string[]>("--scan-paths", description: "Folders to scan for preview pages") { Arity = ArgumentArity.ZeroOrMore };
+var optOutFoldersOption = new Option<string[]>("--opt-out-folders", description: "Folders to exclude from registry") { Arity = ArgumentArity.ZeroOrMore };
+var includeComponentNamesOption = new Option<bool>("--include-component-names", () => true, "Include component names in registry");
+var generateIndexOption = new Option<bool>("--generate-index", () => true, "Generate index components in registry");
+
+emitPreviewRegistryCommand.AddOption(outputOption);
+emitPreviewRegistryCommand.AddOption(scanPathsOption);
+emitPreviewRegistryCommand.AddOption(optOutFoldersOption);
+emitPreviewRegistryCommand.AddOption(includeComponentNamesOption);
+emitPreviewRegistryCommand.AddOption(generateIndexOption);
+
+emitPreviewRegistryCommand.SetHandler(
+    async (string output, string[] scanPaths, string[] optOutFolders, bool includeComponentNames, bool generateIndex) =>
+    {
+        Console.WriteLine("🗂️  Generating preview page registry...");
+
+        // For now, just create a file to show the command works
+        //var registryPath = Path.Combine(output, "PreviewRegistry.txt");
+        //var content = new StringBuilder();
+        //content.AppendLine("Preview Registry");
+        //content.AppendLine($"Scan Paths: {string.Join(", ", scanPaths ?? Array.Empty<string>())}");
+        //content.AppendLine($"Opt-Out Folders: {string.Join(", ", optOutFolders ?? Array.Empty<string>())}");
+        //content.AppendLine($"Include Component Names: {includeComponentNames}");
+        //content.AppendLine($"Generate Index: {generateIndex}");
+        //Directory.CreateDirectory(output);
+        //await File.WriteAllTextAsync(registryPath, content.ToString());
+        //Console.WriteLine($"✅ Preview registry generated at: {registryPath}");
+
+        // Use the PreviewPageRegistryGenerator to create the registry
+        var generator = new PreviewPageRegistryGenerator();
+        await generator.EmitRegistryAsync(
+            output,
+            scanPaths.Length > 0 ? scanPaths : null,
+            optOutFolders.Length > 0 ? optOutFolders : null,
+            includeComponentNames,
+            generateIndex
+        );
+    },
+    outputOption, scanPathsOption, optOutFoldersOption, includeComponentNamesOption, generateIndexOption
+);
+
 rootCommand.AddCommand(extractTokensCommand);
 rootCommand.AddCommand(scaffoldCommand);
 rootCommand.AddCommand(previewCommand);
 rootCommand.AddCommand(libraryCommand);
+rootCommand.AddCommand(emitPreviewRegistryCommand);
 
 return await rootCommand.InvokeAsync(args);
 
