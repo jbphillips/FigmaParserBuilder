@@ -177,3 +177,85 @@ After running, the ComponentLibrary will contain:
 - Navigate to previews with routes like /preview/buttons
 
 You'll get a complete, ready-to-use ComponentLibrary that's fully compatible with Blazor Hybrid Shell project
+
+```mermaid
+    flowchart TD
+        %% CLI
+        A1["User runs CLI command"]
+        A2["Parse CLI arguments"]
+        A3["Select operation (scaffold-library, extract-tokens, scaffold-component, generate-preview, emit-preview-registry)"]
+
+        %% Figma API
+        B1["FigmaClient"]
+        B2["Fetch Figma file data"]
+        B3["Fetch frames, components, styles, tokens"]
+
+        %% Core
+        C1["FigmaParser"]
+        C2["Analyze design structure"]
+        C3["Extract atomic hierarchy (Atoms, Molecules, Organisms, Templates, Pages)"]
+        C4["Extract design tokens"]
+        C5["Generate Razor components"]
+        C6["Generate .razor.css files"]
+        C7["Generate .razor.cs files"]
+        C8["Generate preview pages"]
+        C9["Generate documentation (README, registry)"]
+        C10["Generate ServiceCollectionExtensions"]
+        C11["Generate DesignTokenService"]
+
+        %% Output
+        D1["ComponentLibrary.csproj"]
+        D2["Atoms/"]
+        D3["Molecules/"]
+        D4["Organisms/"]
+        D5["Templates/"]
+        D6["Pages/"]
+        D7["PreviewPages/"]
+        D8["DesignTokens/"]
+        D9["README.md"]
+        D10["ServiceCollectionExtensions.cs"]
+        D11["DesignTokenService.cs"]
+
+        %% CLI flow
+        A1 --> A2 --> A3
+
+        %% Figma API interaction
+        A3 --> B1
+        B1 --> B2 --> B3
+
+        %% Core processing
+        B3 --> C1
+        C1 --> C2 --> C3
+        C2 --> C4
+        C3 --> C5
+        C4 --> C11
+        C5 --> C6
+        C5 --> C7
+        C5 --> C8
+        C5 --> C9
+        C5 --> C10
+
+        %% Output structure
+        C5 --> D2
+        C5 --> D3
+        C5 --> D4
+        C5 --> D5
+        C5 --> D6
+        C8 --> D7
+        C4 --> D8
+        C9 --> D9
+        C10 --> D10
+        C11 --> D11
+        C5 --> D1
+
+        %% Legend
+        classDef cli fill:#e3f2fd,stroke:#2196f3,stroke-width:2px;
+        classDef api fill:#fff3e0,stroke:#fb8c00,stroke-width:2px;
+        classDef core fill:#e8f5e9,stroke:#43a047,stroke-width:2px;
+        classDef output fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px;
+
+        class A1,A2,A3 cli
+        class B1,B2,B3 api
+        class C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11 core
+        class D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11 output
+```
