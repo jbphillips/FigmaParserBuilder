@@ -2,6 +2,7 @@ using FigmaParser.Models;
 using Newtonsoft.Json.Linq;
 using Scriban;
 using System.Text;
+using RazorLight;
 
 namespace FigmaParser
 {
@@ -30,6 +31,20 @@ namespace FigmaParser
         {
             var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);
             return GenerateRazorFromTree(componentTree);
+        }
+
+        // Add this new method for generating complete pages
+        public async Task<RazorComponent> GeneratePageAsync(string fileKey, string frameName)
+        {
+            var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);
+            return GenerateCompletePage(componentTree);
+        }
+
+        // Add this new method to your FigmaParser class
+        public async Task<string> GenerateHtmlPreviewAsync(string fileKey, string frameName)
+        {
+            var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);
+            return await RenderComponentToHtml(componentTree);
         }
 
         private ComponentTree ParseNode(JToken? node)
@@ -135,6 +150,16 @@ namespace FigmaParser
         {
             var properties = new Dictionary<string, object>();
             
+            // Extract text content from TEXT nodes
+            if (node["type"]?.ToString() == "TEXT")
+            {
+                var characters = node["characters"]?.ToString();
+                if (!string.IsNullOrEmpty(characters))
+                {
+                    properties["characters"] = characters;
+                }
+            }
+            
             // Extract component properties and variants
             var componentPropertyDefinitions = node["componentPropertyDefinitions"];
             if (componentPropertyDefinitions != null)
@@ -160,9 +185,79 @@ namespace FigmaParser
 
         private string SanitizeComponentName(string name)
         {
-            // Convert to PascalCase and remove invalid characters
-            var words = name.Split(new[] { ' ', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
-            return string.Join("", words.Select(w => char.ToUpper(w[0]) + w.Substring(1).ToLower()));
+            if (string.IsNullOrWhiteSpace(name))
+                return "Component";
+
+            // Replace problematic characters with safe alternatives
+            var sanitized = name
+                .Replace("#", "")           // Remove hash symbols
+                .Replace("/", "")           // Remove forward slashes  
+                .Replace("\\", "")          // Remove backslashes
+                .Replace("°", "Degree")     // Replace degree symbol
+                .Replace("º", "Degree")     // Replace ordinal indicator
+                .Replace(":", "")           // Remove colons
+                .Replace(";", "")           // Remove semicolons
+                .Replace("(", "")           // Remove parentheses
+                .Replace(")", "")
+                .Replace("[", "")           // Remove brackets
+                .Replace("]", "")
+                .Replace("{", "")           // Remove braces
+                .Replace("}", "")
+                .Replace("<", "")           // Remove angle brackets
+                .Replace(">", "")
+                .Replace("\"", "")          // Remove quotes
+                .Replace("'", "")
+                .Replace("`", "")
+                .Replace("~", "")
+                .Replace("!", "")
+                .Replace("@", "At")
+                .Replace("$", "Dollar")
+                .Replace("%", "Percent")
+                .Replace("^", "")
+                .Replace("&", "And")
+                .Replace("*", "")
+                .Replace("+", "Plus")
+                .Replace("=", "Equals")
+                .Replace("|", "")
+                .Replace("?", "")
+                .Replace(",", "")
+                .Replace(".", "")
+                .Replace(" - ", " ")        // Clean up dashes
+                .Replace("-", " ");         // Convert remaining dashes to spaces
+
+            // Split by spaces, underscores, and remaining special chars
+            var words = sanitized
+                .Split(new[] { ' ', '-', '_' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => !string.IsNullOrWhiteSpace(w))
+                .ToArray();
+
+            if (words.Length == 0)
+                return "Component";
+
+            // Convert to PascalCase and ensure each word starts with a letter
+            var result = string.Join("", words.Select(w => 
+            {
+                // Remove any leading numbers or special chars
+                var cleaned = new string(w.Where(c => char.IsLetterOrDigit(c)).ToArray());
+                if (string.IsNullOrEmpty(cleaned))
+                    return "";
+                
+                // Ensure it starts with a letter
+                if (char.IsDigit(cleaned[0]))
+                    cleaned = "Item" + cleaned;
+                    
+                return char.ToUpper(cleaned[0]) + cleaned.Substring(1).ToLower();
+            }).Where(w => !string.IsNullOrEmpty(w)));
+
+            // Ensure the result starts with a letter and isn't empty
+            if (string.IsNullOrEmpty(result) || char.IsDigit(result[0]))
+                result = "Component" + result;
+
+            // Limit length to avoid extremely long class names
+            if (result.Length > 50)
+                result = result.Substring(0, 50);
+
+            return result;
         }
 
         private List<RazorComponent> GenerateRazorFromTree(ComponentTree tree)
@@ -259,6 +354,132 @@ namespace Components
                     kvp => kvp.Value.ToString() ?? ""
                 )
             };
+        }
+
+        // Add this method to generate a single page with all elements inline
+        private RazorComponent GenerateCompletePage(ComponentTree tree)
+        {
+            var pageTemplate = @"
+@page ""/{{ page_route }}""
+
+<div class=""{{ css_class }}"">
+    {{ page_content }}
+</div>
+
+<style>
+{{ all_styles }}
+</style>
+";
+
+            var codeBehindTemplate = @"
+using Microsoft.AspNetCore.Components;
+
+namespace Pages
+{
+    public partial class {{ component_name }} : ComponentBase
+    {
+        protected override void OnInitialized()
+        {
+            // Page initialization
+        }
+    }
+}
+";
+
+            var pageContent = GenerateInlineHtml(tree, 0);
+            var allStyles = GenerateAllPageStyles(tree);
+            var pageName = tree.Name;
+            var pageRoute = tree.Name.ToLower().Replace(" ", "-");
+
+            var templateData = new
+            {
+                page_route = pageRoute,
+                css_class = $"{pageName.ToLower()}-page",
+                page_content = pageContent,
+                all_styles = allStyles
+            };
+
+            var codeData = new
+            {
+                component_name = pageName
+            };
+
+            return new RazorComponent
+            {
+                Name = pageName,
+                Template = Template.Parse(pageTemplate).Render(templateData),
+                CodeBehind = Template.Parse(codeBehindTemplate).Render(codeData),
+                Dependencies = new List<string> { "Microsoft.AspNetCore.Components" },
+                Parameters = new Dictionary<string, string>()
+            };
+        }
+
+        // Generate all HTML inline without separate components
+        private string GenerateInlineHtml(ComponentTree tree, int depth)
+        {
+            var indent = new string(' ', depth * 4);
+            var html = new StringBuilder();
+
+            if (tree.Type == "TEXT")
+            {
+                var textContent = tree.Properties.GetValueOrDefault("characters", "").ToString();
+                html.AppendLine($"{indent}<span class=\"{tree.Name.ToLower()}\">{textContent}</span>");
+            }
+            else
+            {
+                var tagName = tree.Type switch
+                {
+                    "FRAME" => "div",
+                    "RECTANGLE" => "div", 
+                    "ELLIPSE" => "div",
+                    _ => "div"
+                };
+
+                html.AppendLine($"{indent}<{tagName} class=\"{tree.Name.ToLower()}\">");
+                
+                // Add children inline
+                foreach (var child in tree.Children)
+                {
+                    html.Append(GenerateInlineHtml(child, depth + 1));
+                }
+                
+                html.AppendLine($"{indent}</{tagName}>");
+            }
+
+            return html.ToString();
+        }
+
+        // Generate all CSS styles in one block
+        private string GenerateAllPageStyles(ComponentTree tree)
+        {
+            var styles = new StringBuilder();
+            GenerateStylesRecursively(tree, styles);
+            return styles.ToString();
+        }
+
+        private void GenerateStylesRecursively(ComponentTree tree, StringBuilder styles)
+        {
+            var cssClass = $".{tree.Name.ToLower()}";
+            var styleProperties = GenerateCssStyles(tree.Styles);
+            
+            if (styleProperties.Any())
+            {
+                styles.AppendLine($"{cssClass} {{");
+                foreach (var style in styleProperties)
+                {
+                    var prop = ((dynamic)style).property;
+                    var value = ((dynamic)style).value;
+                    styles.AppendLine($"    {prop}: {value};");
+                }
+                styles.AppendLine("}");
+                styles.AppendLine();
+            }
+
+            // Generate styles for all children
+            foreach (var child in tree.Children)
+            {
+                GenerateStylesRecursively(child, styles);
+            }
         }
 
         private List<object> GenerateCssStyles(StyleProperties styles)
@@ -372,6 +593,41 @@ namespace Components
             }
 
             return dependencies;
+        }
+
+        private async Task<string> RenderComponentToHtml(ComponentTree tree)
+        {
+            var engine = new RazorLightEngineBuilder()
+                .UseFileSystemProject(Directory.GetCurrentDirectory())
+                .UseMemoryCachingProvider()
+                .Build();
+
+            // Create a simple HTML template
+            var htmlTemplate = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@Model.PageTitle</title>
+    <style>
+        @Model.Styles
+    </style>
+</head>
+<body>
+    <div class=""@Model.CssClass"">
+        @Raw(Model.Content)
+    </div>
+</body>
+</html>";
+
+            var model = new
+            {
+                PageTitle = tree.Name,
+                CssClass = $"{tree.Name.ToLower()}-page",
+                Content = GenerateInlineHtml(tree, 0),
+                Styles = GenerateAllPageStyles(tree)
+            };
+
+            return await engine.CompileRenderStringAsync("htmlPreview", htmlTemplate, model);
         }
     }
 }

@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using System.Text;
 
 namespace FigmaParser.Models
 {
@@ -45,12 +46,15 @@ namespace FigmaParser.Models
         public string Name { get; set; } = "";
     }
 
-    public class ColorTokens
+    public class ColorTokens : Dictionary<string, Dictionary<string, string>> // Fix: make it enumerable
     {
-        public Dictionary<string, string> Primary { get; set; } = new();
-        public Dictionary<string, string> Secondary { get; set; } = new();
-        public Dictionary<string, string> Neutral { get; set; } = new();
-        public Dictionary<string, string> Semantic { get; set; } = new();
+        public ColorTokens()
+        {
+            this["Primary"] = new Dictionary<string, string>();
+            this["Secondary"] = new Dictionary<string, string>();
+            this["Neutral"] = new Dictionary<string, string>();
+            this["Semantic"] = new Dictionary<string, string>();
+        }
     }
 
     public class ComponentTokens

@@ -1,0 +1,21 @@
+
+{
+  "themes": {
+    "light": {
+      "extends": "base",
+      "colors": {
+        "background": "var(--color-neutral-white)",
+        "surface": "var(--color-neutral-gray-50)",
+        "text": "var(--color-neutral-gray-900)"
+      }
+    },
+    "dark": {
+      "extends": "base",
+      "colors": {
+        "background": "var(--color-neutral-gray-900)",
+        "surface": "var(--color-neutral-gray-800)",
+        "text": "var(--color-neutral-white)"
+      }
+    }
+  }
+}

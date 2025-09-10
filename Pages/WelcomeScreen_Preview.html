@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WelcomeScreen</title>
+    <style>
+        .welcomescreen {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 812px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.atomstatusbar {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 38px;&#xD;&#xA;    padding: 0px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.statusbar {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 30px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.time {&#xD;&#xA;    width: 50.33001708984375px;&#xD;&#xA;    height: 18px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.item800 {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    font-family: SF Pro Text;&#xD;&#xA;    font-size: 15px;&#xD;&#xA;    font-weight: 700;&#xD;&#xA;    width: 50.33001708984375px;&#xD;&#xA;    height: 18px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.item3 {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    width: 221px;&#xD;&#xA;    height: 30px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.stats {&#xD;&#xA;    width: 66.6600341796875px;&#xD;&#xA;    height: 11.333976745605469px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 22px;&#xD;&#xA;    height: 11.333000183105469px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 21px;&#xD;&#xA;    height: 10.333000183105469px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.cap {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    width: 1.3279999494552612px;&#xD;&#xA;    height: 4px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.capacity {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    width: 18px;&#xD;&#xA;    height: 7.333000183105469px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.wifi {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    width: 15.274636268615723px;&#xD;&#xA;    height: 10.96463394165039px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.cellularconnection {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    width: 17px;&#xD;&#xA;    height: 10.666999816894531px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.body {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 753px;&#xD;&#xA;    padding: 8px 0px 0px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.cardimage {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 358.9998779296875px;&#xD;&#xA;    padding: 0px 8px 0px 8px;&#xD;&#xA;    border-radius: 8px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.photosizes {&#xD;&#xA;    width: 359px;&#xD;&#xA;    height: 358.9998779296875px;&#xD;&#xA;    border-radius: 8px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.fixedaspectratiospacer {&#xD;&#xA;    width: 359px;&#xD;&#xA;    height: 358.9998779296875px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.aspectratiokeeperadditionallyitem45degreerotatedau {&#xD;&#xA;    width: 359.0019609637093px;&#xD;&#xA;    height: 358.9998802168557px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.aspectratiokeeperrotatedautolayout {&#xD;&#xA;    width: 125.9030354217357px;&#xD;&#xA;    height: 336.1986104111892px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem61 {&#xD;&#xA;    width: 359px;&#xD;&#xA;    height: 358.9999694824219px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.cardimage {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 359px;&#xD;&#xA;    padding: 0px 8px 0px 8px;&#xD;&#xA;    border-radius: 8px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 359px;&#xD;&#xA;    height: 359px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem312 {&#xD;&#xA;    width: 250px;&#xD;&#xA;    height: 250px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    border-radius: 480px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem311 {&#xD;&#xA;    background-color: rgb(232, 237, 234);&#xD;&#xA;    width: 228px;&#xD;&#xA;    height: 228px;&#xD;&#xA;    padding: 16px 16px 16px 16px;&#xD;&#xA;    border-radius: 144px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem319 {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 302px;&#xD;&#xA;    padding: 16px 24px 16px 24px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.headings {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 327px;&#xD;&#xA;    height: 63px;&#xD;&#xA;    padding: 0px 0px 16px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.textcopy {&#xD;&#xA;    background-color: rgb(0, 0, 0);&#xD;&#xA;    font-family: IvyJournal;&#xD;&#xA;    font-size: 32px;&#xD;&#xA;    font-weight: 400;&#xD;&#xA;    width: 327px;&#xD;&#xA;    height: 47px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.paragraphs {&#xD;&#xA;    width: 327px;&#xD;&#xA;    height: 151px;&#xD;&#xA;    padding: 0px 0px 16px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.paragraphlargeheronewregularcopycanwrapdoublelines {&#xD;&#xA;    background-color: rgb(46, 62, 55);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 18px;&#xD;&#xA;    font-weight: 400;&#xD;&#xA;    width: 327px;&#xD;&#xA;    height: 135px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem320 {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 84px;&#xD;&#xA;    padding: 24px 24px 24px 24px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.standalonecta {&#xD;&#xA;    width: 42px;&#xD;&#xA;    height: 36px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.contents {&#xD;&#xA;    width: 42px;&#xD;&#xA;    height: 27px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.copy {&#xD;&#xA;    background-color: rgb(0, 73, 44);&#xD;&#xA;    font-family: IvyJournal;&#xD;&#xA;    font-size: 18px;&#xD;&#xA;    font-weight: 600;&#xD;&#xA;    width: 42px;&#xD;&#xA;    height: 27px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 20px;&#xD;&#xA;    height: 20px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 5.8333330154418945px;&#xD;&#xA;    height: 8.333333969116211px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 12.5px;&#xD;&#xA;    height: 11.666666030883789px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.underline {&#xD;&#xA;    background-color: rgb(0, 73, 44);&#xD;&#xA;    width: 42px;&#xD;&#xA;    height: 1px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.pagination {&#xD;&#xA;    width: 72px;&#xD;&#xA;    height: 12px;&#xD;&#xA;    border-radius: 4px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem29 {&#xD;&#xA;    background-color: rgb(0, 73, 44);&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 12px;&#xD;&#xA;    border-radius: 48px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem30 {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 12px;&#xD;&#xA;    border-radius: 48px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem31 {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 12px;&#xD;&#xA;    border-radius: 48px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem32 {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 12px;&#xD;&#xA;    border-radius: 48px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.standalonecta {&#xD;&#xA;    width: 44px;&#xD;&#xA;    height: 36px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.contents {&#xD;&#xA;    width: 44px;&#xD;&#xA;    height: 27px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.copy {&#xD;&#xA;    background-color: rgb(0, 73, 44);&#xD;&#xA;    font-family: IvyJournal;&#xD;&#xA;    font-size: 18px;&#xD;&#xA;    font-weight: 600;&#xD;&#xA;    width: 44px;&#xD;&#xA;    height: 27px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 20px;&#xD;&#xA;    height: 20px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 5.8333330154418945px;&#xD;&#xA;    height: 8.333333969116211px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 12.5px;&#xD;&#xA;    height: 11.666666030883789px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.underline {&#xD;&#xA;    background-color: rgb(0, 73, 44);&#xD;&#xA;    width: 44px;&#xD;&#xA;    height: 1px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnav {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 21px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem68 {&#xD;&#xA;    background-color: rgb(195, 200, 197);&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 1px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.items {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 0px 8px 0px 8px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 71px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem69 {&#xD;&#xA;    width: 18px;&#xD;&#xA;    height: 20px;&#xD;&#xA;    border-radius: 2px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem70 {&#xD;&#xA;    width: 6px;&#xD;&#xA;    height: 5px;&#xD;&#xA;    border-radius: 2px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem8 {&#xD;&#xA;    width: 4px;&#xD;&#xA;    height: 0px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem9 {&#xD;&#xA;    width: 4px;&#xD;&#xA;    height: 0px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem10 {&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 3.552713678800501E-15px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem11 {&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 3.552713678800501E-15px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem12 {&#xD;&#xA;    width: 12px;&#xD;&#xA;    height: 3.552713678800501E-15px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 34px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 71px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 18px;&#xD;&#xA;    height: 18px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 0px;&#xD;&#xA;    height: 4px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 0px;&#xD;&#xA;    height: 4px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 18px;&#xD;&#xA;    height: 0px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 42px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 71px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.imageitem8 {&#xD;&#xA;    width: 30px;&#xD;&#xA;    height: 30px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.ellipseitem181 {&#xD;&#xA;    width: 22px;&#xD;&#xA;    height: 9px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.ellipseitem182 {&#xD;&#xA;    width: 5px;&#xD;&#xA;    height: 3px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem561 {&#xD;&#xA;    width: 0px;&#xD;&#xA;    height: 14.5px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vectoritem562 {&#xD;&#xA;    width: 8.1422758102417px;&#xD;&#xA;    height: 6.813122272491455px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 26px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 71px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 22px;&#xD;&#xA;    height: 20px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 0px;&#xD;&#xA;    height: 16px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 0px;&#xD;&#xA;    height: 16px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 27px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 71px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 18px;&#xD;&#xA;    height: 20px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 6px;&#xD;&#xA;    height: 10px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 43px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.bottomnavitem {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 59px;&#xD;&#xA;    height: 60px;&#xD;&#xA;    padding: 8px 0px 8px 0px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem314 {&#xD;&#xA;    width: 28px;&#xD;&#xA;    height: 28px;&#xD;&#xA;    padding: 2px 2px 2px 2px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: row;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.icons {&#xD;&#xA;    background-color: rgb(255, 255, 255);&#xD;&#xA;    width: 24px;&#xD;&#xA;    height: 24px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 16px;&#xD;&#xA;    height: 6px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.vector {&#xD;&#xA;    width: 8px;&#xD;&#xA;    height: 8px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.events {&#xD;&#xA;    background-color: rgb(113, 116, 114);&#xD;&#xA;    font-family: Indivisible;&#xD;&#xA;    font-size: 12px;&#xD;&#xA;    font-weight: 500;&#xD;&#xA;    width: 41px;&#xD;&#xA;    height: 14px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.frameitem293 {&#xD;&#xA;    width: 375px;&#xD;&#xA;    height: 20px;&#xD;&#xA;    padding: 8px 120px 8px 120px;&#xD;&#xA;    display: flex;&#xD;&#xA;    flex-direction: column;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;.rectangleitem69 {&#xD;&#xA;    background-color: rgb(46, 62, 55);&#xD;&#xA;    width: 135px;&#xD;&#xA;    height: 4px;&#xD;&#xA;    border-radius: 4px;&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;
+    </style>
+</head>
+<body>
+    <div class="welcomescreen-page">
+        <div class="welcomescreen">
+    <div class="atomstatusbar">
+        <div class="statusbar">
+            <div class="time">
+                <span class="item800">8:00</span>
+            </div>
+            <div class="item3">
+            </div>
+            <div class="stats">
+                <div class="vector">
+                </div>
+                <div class="vector">
+                </div>
+                <div class="cap">
+                </div>
+                <div class="capacity">
+                </div>
+                <div class="wifi">
+                </div>
+                <div class="cellularconnection">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="body">
+        <div class="cardimage">
+            <div class="photosizes">
+                <div class="fixedaspectratiospacer">
+                    <div class="aspectratiokeeperadditionallyitem45degreerotatedau">
+                        <div class="aspectratiokeeperrotatedautolayout">
+                        </div>
+                    </div>
+                </div>
+                <div class="rectangleitem61">
+                </div>
+            </div>
+        </div>
+        <div class="cardimage">
+            <div class="frameitem314">
+                <div class="frameitem312">
+                    <div class="frameitem311">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="frameitem319">
+            <div class="headings">
+                <span class="textcopy">Welcome!</span>
+            </div>
+            <div class="paragraphs">
+                <span class="paragraphlargeheronewregularcopycanwrapdoublelines">This is a general welcome message for The Villages App... Lorem ipsum dolor sit amet, consectetur adipiscing elit. Amet dui sollicitudin volutpat fringilla mi consectetur varius tincidunt mi.</span>
+            </div>
+        </div>
+        <div class="frameitem320">
+            <div class="standalonecta">
+                <div class="contents">
+                    <span class="copy">Skip</span>
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <div class="underline">
+                </div>
+            </div>
+            <div class="pagination">
+                <div class="rectangleitem29">
+                </div>
+                <div class="rectangleitem30">
+                </div>
+                <div class="rectangleitem31">
+                </div>
+                <div class="rectangleitem32">
+                </div>
+            </div>
+            <div class="standalonecta">
+                <div class="contents">
+                    <span class="copy">Next</span>
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <div class="underline">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottomnav">
+        <div class="rectangleitem68">
+        </div>
+        <div class="items">
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="rectangleitem69">
+                        </div>
+                        <div class="rectangleitem70">
+                        </div>
+                        <div class="vectoritem8">
+                        </div>
+                        <div class="vectoritem9">
+                        </div>
+                        <div class="vectoritem10">
+                        </div>
+                        <div class="vectoritem11">
+                        </div>
+                        <div class="vectoritem12">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">News</span>
+            </div>
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">Events</span>
+            </div>
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="imageitem8">
+                        </div>
+                        <div class="ellipseitem181">
+                        </div>
+                        <div class="ellipseitem182">
+                        </div>
+                        <div class="vectoritem561">
+                        </div>
+                        <div class="vectoritem562">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">Golf</span>
+            </div>
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">Map</span>
+            </div>
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">Homes</span>
+            </div>
+            <div class="bottomnavitem">
+                <div class="frameitem314">
+                    <div class="icons">
+                        <div class="vector">
+                        </div>
+                        <div class="vector">
+                        </div>
+                    </div>
+                </div>
+                <span class="events">Profile</span>
+            </div>
+        </div>
+        <div class="frameitem293">
+            <div class="rectangleitem69">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </div>
+</body>
+</html>

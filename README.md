@@ -1,6 +1,8 @@
-﻿# Blazorp PageCreator
+﻿# Blazor Design Component Library
 
-A .NET 9 console application that converts Figma designs into Blazor Razor components. This tool connects to the Figma API, parses design frames, and generates corresponding Razor components with proper styling and structure.
+A CLI-powered system that extracts Figma design files into a modular Razor component library for Blazor Hybrid 
+applications. It bridges design and development by generating styled, reusable components across atoms, 
+molecules, organisms, templates, and full pages.
 
 ## Features
 
@@ -24,84 +26,178 @@ A .NET 9 console application that converts Figma designs into Blazor Razor compo
 3. Restore dependencies:
 
 
-### Discovery Commands:
+# Blazor Design Component Library
 
-# List all available frames in a Figma file (use any frame name to see all)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="NonExistent"
-```
+A CLI-powered system that extracts Figma design files into a modular Razor component library for Blazor Hybrid applications. It bridges design and development by generating styled, reusable components across atoms, molecules, organisms, templates, and full pages.
 
-# Test API connection with minimal frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
-```
+---
 
+## 🔍 Why We Built It
 
-### Basic Generation Commands:
+Blazor lacks native tooling to scaffold reusable UI components from design systems. This library solves:
+- Manual recreation of layouts
+- Design inconsistencies
+- Redundant markup across pages
+- Poor scalability for rebranding
 
-# Generate from main desktop frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1"
-```
+This tool converts verified Figma frames into functional UI components with design fidelity and semantic structure.
 
-# Generate with custom output directory
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="MyComponents"
-```
+## 🧱 Atomic Architecture
 
-# Generate from nested frame
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1"
-```
+| Layer         | Purpose                                        | Examples              |
+|---------------|------------------------------------------------|-----------------------|
+| Atoms         | UI primitives                                  | Button, Icon          |
+| Molecules     | Small clusters                                 | InputGroup, CardHeader|
+| Organisms     | Full sections                                  | EventsList, VenueFilter|
+| Templates     | Layout scaffolds                               | FilterView            |
+| Pages         | Full UI views                                  | Dashboard             |
 
+---
 
-### Target Specific Components:
+## ⚙ CLI Command
 
-# Generate logo component only
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right"
-```
+```bash
 
-# Generate from different file (when you find the correct one)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="My Villages / Tabs"
-```
+dotnet run --project Blazorp.PageCreator scaffold-library  --file V30OyKe222fZXgJj9RhlzG  --output ./ComponentLibrary
 
-# Generate events page (when correct file is found)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Events/Calendar"
-```
+````
 
 
-### Organize Output Commands:
+🧠 Folder Output
 
-# Generate UI components to specific folder
+ComponentLibrary/
+├── Atoms/
+│   └── Button.razor + .razor.css
+├── Molecules/
+│   └── CardHeader.razor
+├── Organisms/
+│   └── EventsList.razor
+├── Templates/
+│   └── FilterView.razor
+├── Pages/
+│   └── Dashboard.razor
+├── PreviewPages/
+│   └── EventCardPreview.razor
+├── DesignTokens/
+│   └── colors.json, spacing.json
+
+🎨 Styling Strategy
+
+- Each component gets a .razor.css file
+
+- CSS tokens extracted from design (var(--token))
+
+- Optional runtime theming via DesignTokenService
+
+🚀 Usage
+
 ```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="UIComponents"
+@using YourLibrary.Components.Atoms 
+
+<DesignButton Text="Save" OnClick="@HandleSave" />
+
+
+@using YourLibrary.Components.Organisms
+
+<EventsList Events="@UpcomingEvents" />
+
 ```
 
-# Generate pages to pages folder
+🌟 Benefits
+
+🔒 Design fidelity preserved
+
+🧩 Components reused across pages
+
+🕒 Rapid implementation
+
+🎯 Shared visual language between teams
+
+-------------------------------------------------------------------------
+
+# Extract design tokens from a Figma file
+dotnet run --project Blazorp.PageCreator.csproj extract-tokens --file V30OyKe222fZXgJj9RhlzG
+
+# Scaffold a specific component from a Figma frame as a molecule
+dotnet run --project Blazorp.PageCreator.csproj scaffold-component --file V30OyKe222fZXgJj9RhlzG --frame "Card/Standard" --type molecule
+
+# Generate a preview page for a component
+dotnet run --project Blazorp.PageCreator.csproj generate-preview --component EventCard --route "/preview/event-card"
+
+# Generate the full component library from a Figma file
+dotnet run --project Blazorp.PageCreator.csproj scaffold-library --file V30OyKe222fZXgJj9RhlzG --output ./ComponentLibrary
+
+-------	# Generate a full component library preview with custom output path
+
+# Generate preview page registry (standalone)
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary
+
+# Generate preview page registry with custom scan paths
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --scan-paths "./PreviewPages" "./TestPages"
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --scan-paths "./ComponentLibrary/PreviewPages"
+
+# Generate preview page registry with opt-out folders
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --opt-out-folders "Experimental" "Legacy"
+
+# Generate preview page registry without component names (minimal)
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --include-component-names false
+
+# Generate preview page registry without index components
+dotnet run --project Blazorp.PageCreator.csproj emit-preview-registry --output ./ComponentLibrary --generate-index false
+
+
+**🎬What Blazorp.PageCreator Does:**
+When you run the CLI tool with the generate-library command, it will:
+1.	Analyze the Figma file (destination url) - Discovers all components from Figma design
+2.  Generate Razor components - Creates .razor, .razor.cs, and .razor.css files for each component
+3.	Create project structure - Generates the complete ComponentLibrary.csproj
+4.	Extract design tokens - Creates DesignTokenService.cs without FigmaParser dependencies
+5.	Generate documentation - Creates README and preview pages
+6.	Add service extensions - Creates ServiceCollectionExtensions.cs for DI registration
+	
+**🏃‍♂️‍➡️How to Run It:**
 ```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="HomePage" --output="Pages"
+cd "C:\Users\jammi\GitLab\NET projects\FigmaParserBuilder"
+dotnet run -- generate-library --file V30OyKe222fZXgJj9RhlzG --output "C:\Users\jammi\GitLab\NET projects\ComponentLibrary"
 ```
 
-# Generate layouts to layouts folder
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="MainLayout" --output="Layouts"
-```
+**🎁What You'll Get:**
+After running, the ComponentLibrary will contain:
+- MAUI-compatible .csproj file (with static assets)
+- Generated Razor components organized by type (atoms/molecules/organisms)
+- Standalone DesignTokenService (no FigmaParser dependencies)
+- ServiceCollectionExtensions for DI registration
+- Preview pages for testing components
+- Documentation with component lists
 
-### Batch Processing Commands:
+**📳The Shell Project:**
+- Project reference the ComponentLibrary
+- Use components like <Homecardslider> in razor pages
+- Register services with builder.Services.AddComponentLibrary()
+- Navigate to previews with routes like /preview/buttons
 
-# Generate multiple components (run sequentially)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Desktop - 1" --output="Components/Desktop"
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Frame 1" --output="Components/Frame"
-dotnet run --project Blazorp.PageCreator.csproj --file=V30OyKe222fZXgJj9RhlzG --frame="Logo Copy right" --output="Components/Logo"
-```
+You'll get a complete, ready-to-use ComponentLibrary that's fully compatible with Blazor Hybrid Shell project
 
-# Generate app screens (when correct file found)
-```
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Home" --output="Pages/Home"
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Events" --output="Pages/Events"
-dotnet run --project Blazorp.PageCreator.csproj --file=CORRECT_FILE_KEY --frame="Profile" --output="Pages/Profile"
+```mermaid
+    flowchart TD
+    A["Figma Design File"]
+    B["Blazorp.PageCreator CLI"]
+    C["Component Generation"]
+
+    subgraph Library["Component Library"]
+        D1["Atoms (Button, Icon)"]
+        D2["Molecules (InputGroup, CardHeader)"]
+        D3["Organisms (EventsList, VenueFilter)"]
+        D4["Templates (FilterView)"]
+        D5["Pages (Dashboard)"]
+    end
+
+    E["Accelerated App Development"]
+    F["Consistent User Experience"]
+
+    A --> B
+    B --> C
+    C --> Library
+    Library --> E
+    Library --> F
 ```

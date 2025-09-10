@@ -6,21 +6,24 @@ public class FigmaClient
     private readonly string _accessToken;
     private readonly HttpClient _httpClient;
 
-    public FigmaClient()
+    public FigmaClient(string? accessToken = null)
     {
-        _accessToken = "figd_ihLzet9nHlG6TY_9zbd21X6frXJO9KvWBj7sRKNC";
+        _accessToken = accessToken ?? Environment.GetEnvironmentVariable("FIGMA_ACCESS_TOKEN") ?? "figd_ihLzet9nHlG6TY_9zbd21X6frXJO9KvWBj7sRKNC";
         _httpClient = new HttpClient();
         
-        // Debug: Print token info
-        Console.WriteLine($"🔑 Using token: {_accessToken.Substring(0, 10)}...");
-        
-        // Try different header formats
+        // Configure headers
         _httpClient.DefaultRequestHeaders.Clear();
         _httpClient.DefaultRequestHeaders.Add("X-Figma-Token", _accessToken);
     }
 
     public async Task<JObject?> GetFrameAsync(string fileKey, string frameName)
     {
+        if (string.IsNullOrEmpty(frameName))
+        {
+            // Return full file structure for discovery
+            return await GetFileStructureAsync(fileKey);
+        }
+
         var frameId = await GetFrameId(fileKey, frameName);
         var framesUrl = $"https://api.figma.com/v1/files/{fileKey}/nodes?ids={frameId}";
 
@@ -37,14 +40,29 @@ public class FigmaClient
         return JObject.Parse(json);
     }
 
+    private async Task<JObject?> GetFileStructureAsync(string fileKey)
+    {
+        var fileUrl = $"https://api.figma.com/v1/files/{fileKey}";
+        var response = await _httpClient.GetAsync(fileUrl);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorContent = await response.Content.ReadAsStringAsync();
+            throw new Exception($"Failed to fetch file: {response.StatusCode} - {errorContent}");
+        }
+
+        var content = await response.Content.ReadAsStringAsync();
+        return JObject.Parse(content);
+    }
+
     private async Task<string> GetFrameId(string fileKey, string frameName)
     {
         var fileUrl = $"https://api.figma.com/v1/files/{fileKey}";
         Console.WriteLine($"🔍 Fetching file structure from: {fileUrl}");
         Console.WriteLine($"🔍 File key: {fileKey}");
-        
+
         var response = await _httpClient.GetAsync(fileUrl);
-        
+
         if (!response.IsSuccessStatusCode)
         {
             var errorContent = await response.Content.ReadAsStringAsync();
@@ -54,22 +72,24 @@ public class FigmaClient
         var content = await response.Content.ReadAsStringAsync();
         var doc = JObject.Parse(content);
 
-        Console.WriteLine($"🔍 Looking for frame: '{frameName}'");
+        // Find the "App" frame at the top level
+        var topLevelFrames = doc["document"]?["children"];
+        var appFrame = topLevelFrames?.FirstOrDefault(f => f["name"]?.ToString() == "App");
 
-        // Debug: Print ALL frames recursively
-        var canvas = doc["document"]?["children"]?.FirstOrDefault();
-        if (canvas != null)
+        if (appFrame == null)
         {
-            Console.WriteLine("📋 All available frames and components (recursive):");
-            PrintAllFramesRecursively(canvas, 0);
+            throw new Exception("Top-level frame 'App' not found. Please check your Figma file structure.");
         }
 
-        // Search for frame recursively in all children
-        var frameId = FindFrameRecursively(canvas, frameName);
-        
+        Console.WriteLine("📋 All available frames and components under 'App' (recursive):");
+        PrintAllFramesRecursively(appFrame, 0);
+
+        // Search for the requested frame recursively under "App"
+        var frameId = FindFrameRecursively(appFrame, frameName);
+
         if (string.IsNullOrEmpty(frameId))
         {
-            throw new Exception($"Frame '{frameName}' not found. Check the available frames listed above.");
+            throw new Exception($"Frame '{frameName}' not found under 'App'. Check the available frames listed above.");
         }
 
         Console.WriteLine($"✅ Found frame '{frameName}' with ID: {frameId}");
@@ -122,6 +142,25 @@ public class FigmaClient
         }
 
         return null;
+    }
+    public async Task<JObject?> GetGlobalStylesAsync(string fileKey)
+    {
+        var url = $"https://api.figma.com/v1/files/{fileKey}";
+        var response = await _httpClient.GetAsync(url);
+        var json = await response.Content.ReadAsStringAsync();
+        var doc = JObject.Parse(json);
+
+        var styles = doc["styles"];
+        return styles as JObject;
+    }
+
+    public async Task<JObject?> GetStyleNodesAsync(string fileKey, IEnumerable<string> styleIds)
+    {
+        var idsParam = string.Join(",", styleIds);
+        var url = $"https://api.figma.com/v1/files/{fileKey}/nodes?ids={idsParam}";
+        var response = await _httpClient.GetAsync(url);
+        var json = await response.Content.ReadAsStringAsync();
+        return JObject.Parse(json);
     }
 }
 
