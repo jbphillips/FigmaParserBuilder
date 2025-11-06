@@ -13,6 +13,7 @@
 
 	<ItemGroup>
 		<Content Remove="Components\**\*.*" />
+		<Compile Remove="ComponentLibrary\**" />
 		<Compile Remove="Components\**\*.*" />
 		<Compile Remove="DesignTokens\**" />
 		<Compile Remove="Pages\**" />
@@ -20,8 +21,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <EmbeddedResource Remove="ComponentLibrary\**" />
 	  <EmbeddedResource Remove="DesignTokens\**" />
 	  <EmbeddedResource Remove="Pages\**" />
+	  <None Remove="ComponentLibrary\**" />
 	  <None Remove="DesignTokens\**" />
 	  <None Remove="Pages\**" />
 	</ItemGroup>
@@ -33,6 +36,7 @@
 	<ItemGroup>
 	  <None Remove=".gitattributes" />
 	  <None Remove=".gitignore" />
+	  <None Remove="ICON_EXPORT_README.md" />
 	  <None Remove="LICENSE" />
 	  <None Remove="README.md" />
 	</ItemGroup>

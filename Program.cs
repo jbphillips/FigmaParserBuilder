@@ -31,6 +31,67 @@ extractTokensCommand.SetHandler(async (string file, string output, string token)
     Console.WriteLine($"✅ Design tokens extracted to: {output}");
 }, fileOption, outputOption, tokenOption);
 
+// Export Icons Command
+var exportIconsCommand = new Command("export-icons", "Export icons from Figma as SVG/PNG files");
+var iconFileOption = new Option<string>("--file", "Figma file key") { IsRequired = true };
+var iconOutputOption = new Option<string>("--output", () => "Icons", "Output directory");
+var iconTokenOption = new Option<string>("--token", "Figma access token (optional if configured)");
+var iconFrameOption = new Option<string>("--frame", "Specific frame containing icons (optional)");
+var iconNodeIdOption = new Option<string>("--node-id", "Specific node ID from Figma URL (e.g., 60653-13389)");
+var iconUrlOption = new Option<string>("--url", "Figma URL to extract node ID from");
+var formatsOption = new Option<string[]>("--formats", () => new[] { "svg" }, "Export formats (svg, png, jpg)");
+var iconOptionsOption = new Option<string>("--options", () => "scale:1.0;manifest:true;blazor:true;namespace:Components.Icons;filter:smart", "Export options including filter mode as key:value pairs separated by semicolons");
+
+exportIconsCommand.AddOption(iconFileOption);
+exportIconsCommand.AddOption(iconFrameOption);
+exportIconsCommand.AddOption(iconNodeIdOption);
+exportIconsCommand.AddOption(iconUrlOption);
+exportIconsCommand.AddOption(iconOutputOption);
+exportIconsCommand.AddOption(formatsOption);
+exportIconsCommand.AddOption(iconOptionsOption);
+exportIconsCommand.AddOption(iconTokenOption);
+
+exportIconsCommand.SetHandler(async (string file, string frame, string nodeId, string url, string output, string[] formats, string options, string token) =>
+{
+    Console.WriteLine($"🎯 Exporting icons from Figma file: {file}");
+    
+    // Extract node ID from URL if provided
+    if (!string.IsNullOrEmpty(url) && string.IsNullOrEmpty(nodeId))
+    {
+        nodeId = FigmaClient.ExtractNodeIdFromUrl(url) ?? "";
+        if (!string.IsNullOrEmpty(nodeId))
+        {
+            Console.WriteLine($"📍 Extracted node ID from URL: {nodeId}");
+        }
+    }
+    
+    // Parse options string
+    var parsedOptions = ParseIconOptions(options);
+    
+    var client = new FigmaClient(token);
+    var iconExporter = new IconExporter(client);
+    
+    var exportOptions = new IconExportOptions
+    {
+        IconFrameName = string.IsNullOrEmpty(frame) ? null : frame,
+        NodeId = string.IsNullOrEmpty(nodeId) ? null : nodeId,
+        Formats = formats,
+        Scale = (double)(parsedOptions.GetValueOrDefault("scale", 1.0)),
+        GenerateManifest = (bool)(parsedOptions.GetValueOrDefault("manifest", true)),
+        GenerateBlazorComponent = (bool)(parsedOptions.GetValueOrDefault("blazor", true)),
+        ComponentNamespace = parsedOptions.GetValueOrDefault("namespace", "Components.Icons")?.ToString() ?? "Components.Icons",
+        FilterMode = parsedOptions.GetValueOrDefault("filter", "smart")?.ToString() ?? "smart"
+    };
+    
+    var exportedIcons = await iconExporter.ExportIconsAsync(file, output, exportOptions);
+    
+    Console.WriteLine($"✅ Exported {exportedIcons.Count} icons to: {output}");
+    if (exportOptions.GenerateBlazorComponent)
+    {
+        Console.WriteLine($"📦 Generated Blazor Icon component in namespace: {exportOptions.ComponentNamespace}");
+    }
+}, iconFileOption, iconFrameOption, iconNodeIdOption, iconUrlOption, iconOutputOption, formatsOption, iconOptionsOption, iconTokenOption);
+
 // Scaffold Component Command
 var scaffoldCommand = new Command("scaffold-component", "Generate a Razor component from Figma frame");
 var frameOption = new Option<string>("--frame", "Frame name in Figma") { IsRequired = true };
@@ -118,18 +179,6 @@ emitPreviewRegistryCommand.SetHandler(
     {
         Console.WriteLine("🗂️  Generating preview page registry...");
 
-        // For now, just create a file to show the command works
-        //var registryPath = Path.Combine(output, "PreviewRegistry.txt");
-        //var content = new StringBuilder();
-        //content.AppendLine("Preview Registry");
-        //content.AppendLine($"Scan Paths: {string.Join(", ", scanPaths ?? Array.Empty<string>())}");
-        //content.AppendLine($"Opt-Out Folders: {string.Join(", ", optOutFolders ?? Array.Empty<string>())}");
-        //content.AppendLine($"Include Component Names: {includeComponentNames}");
-        //content.AppendLine($"Generate Index: {generateIndex}");
-        //Directory.CreateDirectory(output);
-        //await File.WriteAllTextAsync(registryPath, content.ToString());
-        //Console.WriteLine($"✅ Preview registry generated at: {registryPath}");
-
         // Use the PreviewPageRegistryGenerator to create the registry
         var generator = new PreviewPageRegistryGenerator();
         await generator.EmitRegistryAsync(
@@ -144,6 +193,7 @@ emitPreviewRegistryCommand.SetHandler(
 );
 
 rootCommand.AddCommand(extractTokensCommand);
+rootCommand.AddCommand(exportIconsCommand);
 rootCommand.AddCommand(scaffoldCommand);
 rootCommand.AddCommand(previewCommand);
 rootCommand.AddCommand(libraryCommand);
@@ -167,4 +217,50 @@ static ComponentType ClassifyComponent(ComponentTree tree)
 static int CountDescendants(ComponentTree tree)
 {
     return tree.Children.Sum(child => 1 + CountDescendants(child));
+}
+
+static Dictionary<string, object> ParseIconOptions(string optionsString)
+{
+    var options = new Dictionary<string, object>
+    {
+        ["scale"] = 1.0,
+        ["manifest"] = true,
+        ["blazor"] = true,
+        ["namespace"] = "Components.Icons",
+        ["filter"] = "smart"
+    };
+    
+    if (string.IsNullOrEmpty(optionsString))
+        return options;
+    
+    var pairs = optionsString.Split(';', StringSplitOptions.RemoveEmptyEntries);
+    
+    foreach (var pair in pairs)
+    {
+        var keyValue = pair.Split(':', 2);
+        if (keyValue.Length == 2)
+        {
+            var key = keyValue[0].Trim().ToLower();
+            var value = keyValue[1].Trim();
+            
+            switch (key)
+            {
+                case "scale":
+                    if (double.TryParse(value, out var scale))
+                        options[key] = scale;
+                    break;
+                case "manifest":
+                case "blazor":
+                    if (bool.TryParse(value, out var boolValue))
+                        options[key] = boolValue;
+                    break;
+                case "namespace":
+                case "filter":
+                    options[key] = value;
+                    break;
+            }
+        }
+    }
+    
+    return options;
 }

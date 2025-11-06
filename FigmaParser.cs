@@ -17,13 +17,32 @@ namespace FigmaParser
             _tokens = designTokens;
         }
 
-        public async Task<ComponentTree> ParseFrameToComponentTreeAsync(string fileKey, string frameName)
+        public async Task<ComponentTree> ParseFrameToComponentTreeAsync(string fileKey, string frameName, string? nodeId = null)
         {
-            var frameData = await _figmaClient.GetFrameAsync(fileKey, frameName);
+            JObject? frameData;
+            
+            if (!string.IsNullOrEmpty(nodeId))
+            {
+                frameData = await _figmaClient.GetFrameByNodeIdAsync(fileKey, nodeId);
+            }
+            else
+            {
+                frameData = await _figmaClient.GetFrameAsync(fileKey, frameName);
+            }
+            
             if (frameData == null) 
                 throw new InvalidOperationException("Failed to retrieve frame data");
 
-            var nodeData = frameData["nodes"]?.First()?.First()?["document"];
+            JToken? nodeData;
+            if (!string.IsNullOrEmpty(nodeId))
+            {
+                nodeData = frameData["nodes"]?[nodeId]?["document"];
+            }
+            else
+            {
+                nodeData = frameData["nodes"]?.First()?.First()?["document"];
+            }
+            
             return ParseNode(nodeData);
         }
 

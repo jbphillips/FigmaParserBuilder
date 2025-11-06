@@ -58,7 +58,11 @@ This tool converts verified Figma frames into functional UI components with desi
 
 ```bash
 
-dotnet run --project Blazorp.PageCreator scaffold-library  --file V30OyKe222fZXgJj9RhlzG  --output ./ComponentLibrary
+// PURPL
+dotnet run --project Blazorp.PageCreator scaffold-library  --file V30OyKe222fZXgJj9RhlzG  --output ./ComponentLibrary 
+
+// Newest 
+dotnet run --project Blazorp.PageCreator scaffold-library  --file SrCaW0YRe7UxqmXL025tnN  --output ./ComponentLibrary
 
 ````
 
@@ -201,3 +205,27 @@ You'll get a complete, ready-to-use ComponentLibrary that's fully compatible wit
     Library --> E
     Library --> F
 ```
+
+##Tips and Tricks and generally useful info:
+
+The exporter gets components from the Figma file using the file key you provide (--file <fileKey>). By default, it retrieves components, frames, and styles directly from the Figma file’s document structure via the Figma API.
+
+**Where does it get components?**
+- It fetches all components, frames, and design tokens defined in the Figma file.
+- If you specify a frame (e.g., --frame "Welcome Screen"), it targets that frame and its child components.
+- For full library exports (e.g., scaffold-library), it typically scans the entire file for components organized by Figma’s structure (pages, frames, components).
+
+**Where should you get them?**
+- You should get components from the “Main components” section or dedicated component pages in your Figma file.
+- For atomic design, ensure your Figma file has clear sections for Atoms, Molecules, Organisms, Templates, and Pages.
+- “High-Fi designs” and “Wireframes” are useful for reference, but the exporter works best with finalized, reusable components (not wireframes or incomplete drafts).
+
+**Are we getting them from the correct place?**
+- If your Figma file is organized with a “Main components” page or section, and you run the exporter against that file (or specify the correct frame/page), you are getting them from the right place.
+- If you run the exporter against a page with only wireframes or incomplete designs, you may not get production-ready components.
+- Always verify that your Figma file’s structure matches your intended output (i.e., components are in the correct sections and are finalized).
+
+**Summary:**
+- The exporter pulls from the Figma file and frame you specify.
+- For best results, use the “Main components” or dedicated component pages in Figma.
+- Double-check your Figma file’s organization to ensure you’re exporting from the correct section.
