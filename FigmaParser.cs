@@ -46,6 +46,16 @@ namespace FigmaParser
             return ParseNode(nodeData);
         }
 
+        public async Task<ComponentTree> ParseNodeByIdAsync(string fileKey, string nodeId)
+        {
+            var data = await _figmaClient.GetNodeByIdAsync(fileKey, nodeId);
+            if (data == null)
+                throw new InvalidOperationException($"Failed to retrieve node '{nodeId}'");
+
+            var nodeData = data["nodes"]?.First()?.First()?["document"];
+            return ParseNode(nodeData);
+        }
+
         public async Task<List<RazorComponent>> GenerateRazorComponentsAsync(string fileKey, string frameName)
         {
             var componentTree = await ParseFrameToComponentTreeAsync(fileKey, frameName);

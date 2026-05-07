@@ -4,6 +4,9 @@ A CLI-powered system that extracts Figma design files into a modular Razor compo
 applications. It bridges design and development by generating styled, reusable components across atoms, 
 molecules, organisms, templates, and full pages.
 
+
+Latest figma: SrCaW0YRe7UxqmXL025tnN
+
 ## Features
 
 - 🎨 **Figma Integration**: Direct API connection to fetch design data
@@ -118,6 +121,9 @@ ComponentLibrary/
 🎯 Shared visual language between teams
 
 -------------------------------------------------------------------------
+
+# Extract cpomponent by ID
+dotnet run -- scaffold-component --file SrCaW0YRe7UxqmXL025tnN --node-id 62948-29484 --type molecule --output ./ComponentLibrary
 
 # Extract design tokens from a Figma file
 dotnet run --project Blazorp.PageCreator.csproj extract-tokens --file V30OyKe222fZXgJj9RhlzG

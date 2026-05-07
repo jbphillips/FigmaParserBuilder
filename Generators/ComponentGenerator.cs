@@ -11,7 +11,7 @@ namespace FigmaParser.Generators
             var componentName = SanitizeComponentName(tree.Name);
             var template = GetComponentTemplate(type);
             
-            var razorContent = await GenerateRazorContentAsync(tree, template);
+            var razorContent = await GenerateRazorContentAsync(tree, template, namespaceName);
             var codeBehind = await GenerateCodeBehindAsync(tree, componentName, namespaceName);
             var cssContent = await GenerateCssContentAsync(tree, componentName);
             
@@ -49,8 +49,35 @@ namespace FigmaParser.Generators
             await File.WriteAllTextAsync(
                 Path.Combine(componentPath, $"{component.Name}.razor.css"), 
                 component.CssContent);
+
+            await EnsureProjectFileAsync(outputPath);
                 
             Console.WriteLine($"✅ Generated component: {component.Name}");
+        }
+
+        private static async Task EnsureProjectFileAsync(string outputPath)
+        {
+            var csprojPath = Path.Combine(outputPath, "ComponentLibrary.csproj");
+            if (File.Exists(csprojPath)) return;
+
+            var csproj = new StringBuilder();
+            csproj.AppendLine("<Project Sdk=\"Microsoft.NET.Sdk.Razor\">");
+            csproj.AppendLine();
+            csproj.AppendLine("  <PropertyGroup>");
+            csproj.AppendLine("    <TargetFramework>net9.0</TargetFramework>");
+            csproj.AppendLine("    <Nullable>enable</Nullable>");
+            csproj.AppendLine("    <ImplicitUsings>enable</ImplicitUsings>");
+            csproj.AppendLine("    <RootNamespace>Components</RootNamespace>");
+            csproj.AppendLine("  </PropertyGroup>");
+            csproj.AppendLine();
+            csproj.AppendLine("  <ItemGroup>");
+            csproj.AppendLine("    <PackageReference Include=\"Microsoft.AspNetCore.Components.Web\" Version=\"9.0.0\" />");
+            csproj.AppendLine("  </ItemGroup>");
+            csproj.AppendLine();
+            csproj.AppendLine("</Project>");
+            Directory.CreateDirectory(outputPath);
+            await File.WriteAllTextAsync(csprojPath, csproj.ToString());
+            Console.WriteLine($"📦 Created ComponentLibrary.csproj at: {outputPath}");
         }
 
         private bool ValidateRazorContent(string razorContent)
@@ -85,7 +112,7 @@ namespace FigmaParser.Generators
             return true;
         }
 
-        private async Task<string> GenerateRazorContentAsync(ComponentTree tree, string template)
+        private async Task<string> GenerateRazorContentAsync(ComponentTree tree, string template, string namespaceName)
         {
             var templateObj = Template.Parse(template);
             
@@ -98,7 +125,8 @@ namespace FigmaParser.Generators
                 text_content = tree.Properties.GetValueOrDefault("characters", ""),
                 css_class = $"{tree.Name.ToLower()}-component",
                 styles = MapStylesToTemplate(tree.Styles),
-                tag_name = GetHtmlTag(tree.Type)
+                tag_name = GetHtmlTag(tree.Type),
+                namespace_name = namespaceName
             };
             
             return await templateObj.RenderAsync(model);
@@ -150,6 +178,7 @@ namespace FigmaParser.Generators
         private string GetAtomTemplate()
         {
             return @"
+@namespace {{ namespace_name }}
 @using Microsoft.AspNetCore.Components
 
 <div class=""{{ css_class }}"" @attributes=""AdditionalAttributes"">
@@ -165,6 +194,7 @@ namespace FigmaParser.Generators
         private string GetMoleculeTemplate()
         {
             return @"
+@namespace {{ namespace_name }}
 @using Microsoft.AspNetCore.Components
 
 <div class=""{{ css_class }}"" @attributes=""AdditionalAttributes"">
@@ -178,13 +208,11 @@ namespace FigmaParser.Generators
         {{~ else ~}}
             <div class=""{{ child.css_class }}"">
                 {{~ if child.has_children ~}}
-                    @* Render child content *@
+                    @ChildContent
                 {{~ end ~}}
             </div>
         {{~ end ~}}
     {{~ end ~}}
-    
-    @ChildContent
 </div>
 ";
         }
@@ -192,6 +220,7 @@ namespace FigmaParser.Generators
         private string GetOrganismTemplate()
         {
             return @"
+@namespace {{ namespace_name }}
 @using Microsoft.AspNetCore.Components
 
 <section class=""{{ css_class }}"" @attributes=""AdditionalAttributes"">
@@ -208,7 +237,7 @@ namespace FigmaParser.Generators
             {{~ else ~}}
                 <div class=""{{ child.css_class }}"">
                     {{~ if child.has_children ~}}
-                        @* Render nested content *@
+                        @ChildContent
                     {{~ end ~}}
                 </div>
             {{~ end ~}}
@@ -222,37 +251,151 @@ namespace FigmaParser.Generators
 
         private async Task<string> GenerateCodeBehindAsync(ComponentTree tree, string componentName, string namespaceName)
         {
-            var parameters = ExtractParameters(tree);
-            
-            var codeTemplate = @"
-using Microsoft.AspNetCore.Components;
+            var analysis = AnalyseComponent(tree);
 
-namespace {{ namespace }}
-{
-    public partial class {{ component_name }} : ComponentBase
-    {
-        {{~ for param in parameters ~}}
-        [Parameter] public {{ param.type }} {{ param.name }} { get; set; }{{ param.default_value }}
-        {{~ end ~}}
+            var sb = new StringBuilder();
+            sb.AppendLine("using Microsoft.AspNetCore.Components;");
+            if (analysis.HasInteraction)
+                sb.AppendLine("using Microsoft.AspNetCore.Components.Web;");
+            sb.AppendLine();
+            sb.AppendLine($"namespace {namespaceName}");
+            sb.AppendLine("{");
+            sb.AppendLine($"    public partial class {componentName} : ComponentBase");
+            sb.AppendLine("    {");
 
-        [Parameter] public RenderFragment? ChildContent { get; set; }
-        [Parameter(CaptureUnmatchedValues = true)] public IDictionary<string, object>? AdditionalAttributes { get; set; }
-
-        protected override void OnInitialized()
-        {
-            // Component initialization
-        }
-    }
-}
-";
-
-            var template = Template.Parse(codeTemplate);
-            return await template.RenderAsync(new
+            // ── Search pattern ─────────────────────────────────────────────
+            if (analysis.IsSearchComponent)
             {
-                @namespace = namespaceName,
-                component_name = componentName,
-                parameters = parameters
-            });
+                sb.AppendLine("        /// <summary>Current search value. Supports @bind-SearchText.</summary>");
+                sb.AppendLine("        [Parameter] public string SearchText { get; set; } = string.Empty;");
+                sb.AppendLine("        [Parameter] public EventCallback<string> SearchTextChanged { get; set; }");
+                sb.AppendLine("        [Parameter] public EventCallback<string> OnSearch { get; set; }");
+                sb.AppendLine($"        [Parameter] public string Placeholder {{ get; set; }} = \"{analysis.PlaceholderText}\";");
+                if (analysis.HasLogo)
+                    sb.AppendLine("        [Parameter] public string LogoSrc { get; set; } = \"_content/ComponentLibrary/images/logo.png\";");
+                sb.AppendLine();
+                sb.AppendLine("        private async Task HandleInput(ChangeEventArgs e)");
+                sb.AppendLine("        {");
+                sb.AppendLine("            SearchText = e.Value?.ToString() ?? string.Empty;");
+                sb.AppendLine("            await SearchTextChanged.InvokeAsync(SearchText);");
+                sb.AppendLine("        }");
+                sb.AppendLine();
+                sb.AppendLine("        private async Task HandleKeyDown(KeyboardEventArgs e)");
+                sb.AppendLine("        {");
+                sb.AppendLine("            if (e.Key == \"Enter\")");
+                sb.AppendLine("                await OnSearch.InvokeAsync(SearchText);");
+                sb.AppendLine("        }");
+                sb.AppendLine();
+                sb.AppendLine("        private async Task HandleLogoClick()");
+                sb.AppendLine("        {");
+                sb.AppendLine("            await OnSearch.InvokeAsync(SearchText);");
+                sb.AppendLine("        }");
+                sb.AppendLine();
+                sb.AppendLine("        private async Task ClearSearch()");
+                sb.AppendLine("        {");
+                sb.AppendLine("            SearchText = string.Empty;");
+                sb.AppendLine("            await SearchTextChanged.InvokeAsync(SearchText);");
+                sb.AppendLine("        }");
+            }
+            else
+            {
+                // ── Text parameters ────────────────────────────────────────
+                foreach (var label in analysis.TextLabels)
+                {
+                    sb.AppendLine($"        [Parameter] public string {label.ParameterName} {{ get; set; }} = \"{label.DefaultValue}\";");
+                }
+
+                // ── Image parameters ───────────────────────────────────────
+                if (analysis.HasImage)
+                {
+                    sb.AppendLine("        [Parameter] public string ImageSrc { get; set; } = string.Empty;");
+                    sb.AppendLine("        [Parameter] public string ImageAlt { get; set; } = string.Empty;");
+                }
+
+                // ── Click callback ─────────────────────────────────────────
+                if (analysis.HasButton)
+                {
+                    sb.AppendLine("        [Parameter] public EventCallback OnClick { get; set; }");
+                }
+
+                if (!analysis.TextLabels.Any() && !analysis.HasImage && !analysis.HasButton)
+                {
+                    sb.AppendLine("        [Parameter] public RenderFragment? ChildContent { get; set; }");
+                }
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("        [Parameter(CaptureUnmatchedValues = true)]");
+            sb.AppendLine("        public IDictionary<string, object>? AdditionalAttributes { get; set; }");
+            sb.AppendLine("    }");
+            sb.AppendLine("}");
+
+            return sb.ToString();
+        }
+
+        // ── Component analysis ────────────────────────────────────────────────
+
+        private ComponentAnalysis AnalyseComponent(ComponentTree tree)
+        {
+            var analysis = new ComponentAnalysis();
+            var allNodes = FlattenTree(tree);
+            var allNames = allNodes.Select(n => n.Name.ToLower()).ToList();
+
+            analysis.IsSearchComponent =
+                allNames.Any(n => n.Contains("search") || n.Contains("searchbar"));
+
+            analysis.HasLogo =
+                allNames.Any(n => n.Contains("logo") || n.Contains("brand") || n.Contains("icon"));
+
+            analysis.HasButton =
+                allNames.Any(n => n.Contains("button") || n.Contains("btn")) ||
+                allNodes.Any(n => n.Type == "COMPONENT" || n.Type == "INSTANCE");
+
+            analysis.HasImage =
+                allNames.Any(n => n.Contains("image") || n.Contains("photo") || n.Contains("thumbnail"));
+
+            analysis.HasInteraction = analysis.IsSearchComponent || analysis.HasButton;
+
+            // Placeholder text from any TEXT node whose name contains "placeholder" or from characters
+            var placeholderNode = allNodes.FirstOrDefault(n =>
+                n.Type == "TEXT" &&
+                (n.Name.ToLower().Contains("placeholder") || n.Name.ToLower().Contains("search")));
+            if (placeholderNode != null)
+                analysis.PlaceholderText =
+                    placeholderNode.Properties.GetValueOrDefault("characters", "")?.ToString() ?? string.Empty;
+
+            // Collect labelled text nodes as parameters (skip search placeholders)
+            if (!analysis.IsSearchComponent)
+            {
+                foreach (var node in allNodes.Where(n => n.Type == "TEXT"))
+                {
+                    var paramName = SanitizePropertyName(node.Name);
+                    var defaultVal = node.Properties.GetValueOrDefault("characters", "")?.ToString() ?? string.Empty;
+                    if (!analysis.TextLabels.Any(t => t.ParameterName == paramName))
+                        analysis.TextLabels.Add((paramName, defaultVal));
+                }
+            }
+
+            return analysis;
+        }
+
+        private IEnumerable<ComponentTree> FlattenTree(ComponentTree node)
+        {
+            yield return node;
+            foreach (var child in node.Children)
+                foreach (var n in FlattenTree(child))
+                    yield return n;
+        }
+
+        private record ComponentAnalysis
+        {
+            public bool IsSearchComponent { get; set; }
+            public bool HasLogo { get; set; }
+            public bool HasButton { get; set; }
+            public bool HasImage { get; set; }
+            public bool HasInteraction { get; set; }
+            public string PlaceholderText { get; set; } = string.Empty;
+            public List<(string ParameterName, string DefaultValue)> TextLabels { get; set; } = [];
         }
 
         private async Task<string> GenerateCssContentAsync(ComponentTree tree, string componentName)
@@ -550,7 +693,7 @@ namespace {{ namespace }}
                 var properNamespace = $"ComponentLibrary.Components.{typeFolder}.{component.Name}";
                 
                 var razorComponent = await componentGenerator.GenerateComponentAsync(
-                    component, component.ComponentType, properNamespace); // ✅ Use proper namespace
+                    component, component.ComponentType, "Components"); // consistent namespace
                 await componentGenerator.WriteComponentAsync(
                     razorComponent, outputPath, component.ComponentType);
                 

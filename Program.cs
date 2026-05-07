@@ -94,34 +94,50 @@ exportIconsCommand.SetHandler(async (string file, string frame, string nodeId, s
 
 // Scaffold Component Command
 var scaffoldCommand = new Command("scaffold-component", "Generate a Razor component from Figma frame");
-var frameOption = new Option<string>("--frame", "Frame name in Figma") { IsRequired = true };
+var frameOption = new Option<string>("--frame", "Frame name in Figma");
+var nodeIdOption = new Option<string>("--node-id", "Figma node ID (e.g. 62948-29484 from the URL node-id param)");
 var typeOption = new Option<ComponentType>("--type", () => ComponentType.Auto, "Component type (atom, molecule, organism, auto)");
 var namespaceOption = new Option<string>("--namespace", () => "Components", "Component namespace");
 
 scaffoldCommand.AddOption(fileOption);
 scaffoldCommand.AddOption(frameOption);
+scaffoldCommand.AddOption(nodeIdOption);
 scaffoldCommand.AddOption(typeOption);
 scaffoldCommand.AddOption(outputOption);
 scaffoldCommand.AddOption(namespaceOption);
 scaffoldCommand.AddOption(tokenOption);
 
-scaffoldCommand.SetHandler(async (string file, string frame, ComponentType type, string output, string ns, string token) =>
+scaffoldCommand.SetHandler(async (string file, string frame, string nodeId, ComponentType type, string output, string ns, string token) =>
 {
-    Console.WriteLine($"🔧 Scaffolding {type} component from frame: {frame}");
-    
+    if (string.IsNullOrEmpty(frame) && string.IsNullOrEmpty(nodeId))
+    {
+        Console.WriteLine("❌ Provide either --frame or --node-id.");
+        return;
+    }
+
     var client = new FigmaClient(token);
-    var designTokens = new DesignTokens(); // Add missing variable
+    var designTokens = new DesignTokens();
     var parser = new FigmaParser.FigmaParser(client, designTokens);
     var generator = new ComponentGenerator();
-    
-    var componentTree = await parser.ParseFrameToComponentTreeAsync(file, frame);
+
+    ComponentTree componentTree;
+    if (!string.IsNullOrEmpty(nodeId))
+    {
+        Console.WriteLine($"🔧 Scaffolding {type} component from node ID: {nodeId}");
+        componentTree = await parser.ParseNodeByIdAsync(file, nodeId);
+    }
+    else
+    {
+        Console.WriteLine($"🔧 Scaffolding {type} component from frame: {frame}");
+        componentTree = await parser.ParseFrameToComponentTreeAsync(file, frame);
+    }
+
     var actualType = type == ComponentType.Auto ? ClassifyComponent(componentTree) : type;
-    
     var component = await generator.GenerateComponentAsync(componentTree, actualType, ns);
     await generator.WriteComponentAsync(component, output, actualType);
-    
+
     Console.WriteLine($"✅ Generated {actualType} component: {component.Name}");
-}, fileOption, frameOption, typeOption, outputOption, namespaceOption, tokenOption);
+}, fileOption, frameOption, nodeIdOption, typeOption, outputOption, namespaceOption, tokenOption);
 
 // Generate Preview Command
 var previewCommand = new Command("generate-preview", "Generate preview pages for components");

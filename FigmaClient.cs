@@ -8,7 +8,7 @@ public class FigmaClient
 
     public FigmaClient(string? accessToken = null)
     {
-        _accessToken = accessToken ?? Environment.GetEnvironmentVariable("FIGMA_ACCESS_TOKEN") ?? "figd_oX2dqZUcH0X1Mb4qEWl41hIwL5aLRnd4-KProRBg";
+        _accessToken = accessToken ?? Environment.GetEnvironmentVariable("FIGMA_ACCESS_TOKEN") ?? "figd_C1SUUqRLJFfpztFd3SY92pPDW7RCQqvyBahUeW4I";
         _httpClient = new HttpClient();
         
         // Configure headers
@@ -225,6 +225,24 @@ public class FigmaClient
 
         return null;
     }
+    public async Task<JObject?> GetNodeByIdAsync(string fileKey, string nodeId)
+    {
+        // Figma URLs use '-' as separator; the API uses ':'
+        var apiNodeId = nodeId.Replace("-", ":");
+        var url = $"https://api.figma.com/v1/files/{fileKey}/nodes?ids={apiNodeId}";
+        Console.WriteLine($"🔍 Fetching node {apiNodeId} from file {fileKey}");
+
+        var response = await _httpClient.GetAsync(url);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorContent = await response.Content.ReadAsStringAsync();
+            throw new Exception($"Failed to fetch node: {response.StatusCode} - {errorContent}");
+        }
+
+        var json = await response.Content.ReadAsStringAsync();
+        return JObject.Parse(json);
+    }
+
     public async Task<JObject?> GetGlobalStylesAsync(string fileKey)
     {
         var url = $"https://api.figma.com/v1/files/{fileKey}";
